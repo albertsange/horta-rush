@@ -10,8 +10,8 @@
 /* VOICE: rowdy Festa Major d'Horta arcade brawler. IDEA: a side-scrolling beat'em-up through the barri at night.
    PICTURE: the live game canvas. COLOUR: night indigo, senyera yellow and red, Horta green. TYPE: Press Start 2P titles, system UI HUD.
    LAYOUT: full-screen canvas, joystick left, action buttons right, DOM panel for the leaderboard. */
-html,body{margin:0;height:100%;background:#0b0a1a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#wrap{position:relative;height:100%;max-width:520px;margin:0 auto;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#0b0a1a}
+html,body{margin:0;height:100%;position:fixed;inset:0;width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;background:#0b0a1a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#wrap{position:relative;touch-action:none;height:100%;max-width:520px;margin:0 auto;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#0b0a1a}
 canvas{display:block;width:100%;height:100%}
 #ctl{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);height:190px;pointer-events:none}
 .off{display:none!important}
@@ -78,6 +78,13 @@ const W=360,BAND=110;let S=1,VH=640,DPR=1,GT=400;
 function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(r.width*DPR);cv.height=Math.round(r.height*DPR);S=r.width/W;VH=r.height/S;GT=Math.round(Math.max(250,VH-196/S-BAND-4))}
 addEventListener('resize',resize);resize();
 
+/* ---------- block browser zoom (iOS ignores user-scalable=no) ---------- */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+const inPanel=t=>t&&t.closest&&t.closest('#panel,#rk');
+for(const el of [cv,$('ctl')])el.addEventListener('touchstart',e=>{if(!inPanel(e.target))e.preventDefault()},{passive:false});
+let lastTE=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTE<350&&!inPanel(e.target))e.preventDefault();lastTE=n},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||!inPanel(e.target))e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 /* ---------- audio ---------- */
 let AC=null;
 function unlockAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}}
