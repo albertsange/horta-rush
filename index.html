@@ -370,6 +370,7 @@ function update(){
    if(w.f>=0){const pl=LV.plats[w.f];x=Math.max(pl.x0+14,Math.min(pl.x1-14,right?lock.r-30-i*24:lock.l+30+i*24));y=8+Math.random()*(PB-16);burst(x,bf(w.f)+y-25,'#ffffff',10,2)}
    if(w.f<0)for(const g of gates){if(g.open)continue;if(p.x<g.x&&x>g.x)x=g.x-24-i*10;else if(p.x>g.x&&x<g.x)x=g.x+24+i*10}
    const e=spawn(c,x,y,w.f);lock.w.push(e);i++}}}
+ if(lock){lock.t=(lock.t||0)+1;if(lock.t>60*50){for(const e of lock.w)if(!e.dead)e.gone=1}}
  if(lock&&lock.w.every(e=>e.dead||e.gone)){lock=null;goT=180}
  if(goT>0)goT--;
  for(const q of evq)if(!q.done&&!ev&&p.x>=q.x){q.done=1;startEvent(q.type)}
@@ -455,6 +456,12 @@ function updEnemy(e){
  e.dance=0;if(e.kidT>0)e.kidT--;
  if(e.ram>0){e.ram--;const px0=e.x;e.x+=e.ramDir*5.5;floorLim(e);blockGates(e,px0);if(tick%2===0)parts.push({x:e.x-e.ramDir*14,y:sy(e)-10,vx:-e.ramDir,vy:0,t:12,c:'#ff3a3a'});if(!e.ramHit&&sameF(p,e)&&Math.abs(p.x-e.x)<22&&Math.abs(p.y-e.y)<14){e.ramHit=1;hurtPlayer(2,e.x-e.ramDir*10);p.kb=e.ramDir*7}return}
  if(e.noHit>0){e.noHit--;e.wind=0;const T0=e.tg,d0=e.x<T0.x?-1:1;e.face=-d0;const px0=e.x;e.x=inScr(e.x+d0*-.6);e.walk+=.15;floorLim(e);blockGates(e,px0);return}
+ {const T0=e.tg;const reach=sameF(e,T0)&&e.x>camX-30&&e.x<camX+W+30&&!gates.some(g=>!g.open&&fo(e)<0&&(g.x-e.x)*(g.x-T0.x)<0);
+  e.unr=reach?0:(e.unr||0)+1;
+  if(e.unr>(e.d.beh==='scoot'?150:300)){e.unr=0;e.cl=null;e.f=fo(T0);let side=Math.random()<.5?-1:1,nx=inScr(T0.x+side*80);
+   if(gates.some(g=>!g.open&&e.f<0&&(g.x-nx)*(g.x-T0.x)<0)){side=-side;nx=inScr(T0.x+side*80)}
+   if(gates.some(g=>!g.open&&e.f<0&&(g.x-nx)*(g.x-T0.x)<0))nx=T0.x+side*30;
+   e.x=nx;e.y=T0.y;floorLim(e);e.mode='go';e.wind=0;burst(e.x,sy(e)-25,'#ffffff',14,2);say(e.x,sy(e)-60,'Ja sóc aquí!','#ffcf9a');return}}
  const T=e.tg,adx=Math.abs(T.x-e.x),ady=Math.abs(T.y-e.y),beh=e.d.beh,px=e.x;
  if(!e.seen&&adx<220&&e.x>camX&&e.x<camX+W){e.seen=1;say(e.x,sy(e)-(e.boss?95:66),e.boss?(e.type==='K'?'Aquesta estació és MEVA!':beh==='hero'?'El seient és meu!':'Ara veuràs!'):TAUNTS[(Math.random()*TAUNTS.length)|0],e.boss?'#ff9aff':'#ffcf9a',e.boss)}
  if(!sameF(e,T)&&beh!=='scoot'){pathFloor(e,T);floorLim(e);blockGates(e,px);return}
