@@ -335,7 +335,8 @@ function h2(i,j){let n=Math.imul(i,374761393)+Math.imul(j,668265263);n=Math.imul
 
 let state='title',tick=0,endT=0,camX=0,shake=0,banner=null,kills=0,dropLvl=0,frames=0,lock=null,goT=0,ch=CHARS[0],selI=0,selA=0,selBtn=null,swX=null,flash=0;
 let lvl=0,LV=LEVELS[0],score=0,lvStats=null,runFrames=0;
-let UP=(()=>{let u;try{u=JSON.parse(localStorage.getItem('hortarush.up')||'null')}catch(e){}u=u||{};u.coins=u.coins|0;u.ch=u.ch||{};u.w=u.w||[0,0,0,0,0,0,0];u.gun=u.gun|0;u.pet=u.pet|0;return u})();
+let UP=(()=>{let u;try{u=JSON.parse(localStorage.getItem('hortarush.up')||'null')}catch(e){}u=u||{};u.coins=u.coins|0;u.ch=u.ch||{};u.w=u.w||[0,0,0,0,0,0,0];u.gun=u.gun|0;u.pet=u.pet|0;u.wo=Array.isArray(u.wo)?u.wo:[];return u})();
+const WBUY=[0,80,160,280,450];
 function saveUP(){try{localStorage.setItem('hortarush.up',JSON.stringify(UP))}catch(e){}}
 function chUp(id){return UP.ch[id]||(UP.ch[id]={hp:0,dmg:0,cd:0})}
 let tutoP=0,tutoNext='select',tip=null,tipsDone=new Set(),hudSlots=[],femT=0,kidFx=0,emb=0,clouds=[],gates=[],btns=[],warns=[],heroQ=[],p=null,dj,enemies=[],items=[],projs=[],parts=[],texts=[],fires=[],waves=[],rings=[],bolts=[],evq=[],ev=null,deco=null;
@@ -349,7 +350,7 @@ function makeDeco(th,len,seed){
   for(let x=120;x<len;x+=260)d.trees.push({x:x+R()*60,r:34,h:80})}
  return d;
 }
-function newRun(){paused=false;SURV=0;SETGE=0;score=0;kills=0;dropLvl=0;runFrames=0;p={x:60,y:60,face:1,hp:ch.hp+chUp(ch.id).hp,max:ch.hp+chUp(ch.id).hp,inv:0,atk:0,atkCd:0,hit:null,wi:0,tob:3,spCd:0,walk:0,kb:0,pow:0,splash:0,fined:0};slEl.textContent=ch.btn;{const u=chUp(ch.id);p.dmgUp=u.dmg;p.cdMax=Math.round(ch.cd*(1-.18*u.cd));p.owned=new Set([0]);p.wcap=UP.gun>=2?90:60;p.water=p.wcap;p.pet=UP.pet;if(UP.gun>=1)p.owned.add(5);if(p.pet>0)p.owned.add(6);UP.pet=0;saveUP();p.coinsRun=0}runId=Math.random().toString(36).slice(2,8).padEnd(6,'0');lastSaved=0;rivals=[];passed=new Set();loadRivals();startLevel(0);startRunCls()}
+function newRun(){paused=false;SURV=0;SETGE=0;score=0;kills=0;dropLvl=4;runFrames=0;p={x:60,y:60,face:1,hp:ch.hp+chUp(ch.id).hp,max:ch.hp+chUp(ch.id).hp,inv:0,atk:0,atkCd:0,hit:null,wi:0,tob:3,spCd:0,walk:0,kb:0,pow:0,splash:0,fined:0};slEl.textContent=ch.btn;{const u=chUp(ch.id);p.dmgUp=u.dmg;p.cdMax=Math.round(ch.cd*(1-.18*u.cd));p.owned=new Set([0,...UP.wo]);p.wi=Math.max(0,...UP.wo.filter(i=>i<5));p.wcap=UP.gun>=2?90:60;p.water=p.wcap;p.pet=UP.pet;if(UP.gun>=1)p.owned.add(5);if(p.pet>0)p.owned.add(6);UP.pet=0;saveUP();p.coinsRun=0}runId=Math.random().toString(36).slice(2,8).padEnd(6,'0');lastSaved=0;rivals=[];passed=new Set();loadRivals();startLevel(0);startRunCls()}
 function startLevel(i){
  tip=null;
  lvl=i;LV=LEVELS[i];clouds=[];warns=[];enemies=[];items=[];projs=[];parts=[];texts=[];fires=[];rings=[];bolts=[];dj=null;ev=null;
@@ -1039,12 +1040,12 @@ function renderShop(){const box=$('pshop');box.textContent='';const c=shopChar()
  row(ICON.dmg,'+1 Força','Peguen més fort tots els cops',u.dmg,2,CCOST[u.dmg],()=>u.dmg++);
  row(ICON.cd,'Especial ràpid','L’especial es recarrega abans',u.cd,2,CCOST[u.cd],()=>u.cd++);
  h('Armes (per a tots)');
- for(let i=0;i<5;i++)row(ICON.w(i),WEPS[i].n,'+1 de mal amb aquesta arma',UP.w[i]|0,2,WCOST[UP.w[i]|0],()=>UP.w[i]=(UP.w[i]|0)+1);
+ for(let i=0;i<5;i++){if(i>0&&!UP.wo.includes(i))row(ICON.w(i),WEPS[i].n,'Nova arma: '+['','2 de mal','2 de mal i molt ràpida','3 de mal i molt d’abast','4 de mal, la més forta'][i]+'. La tindràs a totes les partides',0,1,WBUY[i],()=>UP.wo.push(i));else row(ICON.w(i),WEPS[i].n+' · millora','+1 de mal amb aquesta arma',UP.w[i]|0,2,WCOST[UP.w[i]|0],()=>UP.w[i]=(UP.w[i]|0)+1)}
  row(ICON.w(5),'Pistola d’aigua','Dispara de lluny. La tindràs a totes les partides',Math.min(1,UP.gun),1,400,()=>UP.gun=1);
  if(UP.gun)row(ICON.tank,'Dipòsit gran','Hi cap més aigua a la pistola',UP.gun-1,1,150,()=>UP.gun=2);
  row(ICON.pet,'+5 Petards',(state==='clear'?'Per al següent nivell':'Per a la propera partida (ara: '+UP.pet+')'),UP.pet>=30?1:0,1,30,()=>UP.pet=Math.min(30,UP.pet+5));
 }
-function liveUp(){if(state!=='clear'||!p||SETGE||SURV)return;const u=chUp(ch.id),mx=ch.hp+u.hp;if(mx>p.max){p.hp+=mx-p.max;p.max=mx}p.dmgUp=u.dmg;p.cdMax=Math.round(ch.cd*(1-.18*u.cd));p.wcap=UP.gun>=2?90:60;if(UP.gun>=1&&!p.owned.has(5)){p.owned.add(5);p.water=p.wcap}if(UP.pet>0){p.pet=(p.pet|0)+UP.pet;UP.pet=0;p.owned.add(6);saveUP()}}
+function liveUp(){if(state!=='clear'||!p||SETGE||SURV)return;const u=chUp(ch.id),mx=ch.hp+u.hp;if(mx>p.max){p.hp+=mx-p.max;p.max=mx}p.dmgUp=u.dmg;p.cdMax=Math.round(ch.cd*(1-.18*u.cd));p.wcap=UP.gun>=2?90:60;for(const i of UP.wo)if(!p.owned.has(i)){p.owned.add(i);if(i>p.wi&&WEPS[p.wi].k==='m')p.wi=i}if(UP.gun>=1&&!p.owned.has(5)){p.owned.add(5);p.water=p.wcap}if(UP.pet>0){p.pet=(p.pet|0)+UP.pet;UP.pet=0;p.owned.add(6);saveUP()}}
 function openShop(){showPanel('shop');$('ptitle').textContent='🪙 Botiga';$('pclose').textContent='Tancar';renderShop()}
 $('shopB').addEventListener('click',e=>{e.stopPropagation();openShop()});
 $('howB').addEventListener('click',e=>{e.stopPropagation();unlockAudio();tutoP=0;tutoNext=state==='select'?'select':'title';state='tuto';rkEl.classList.add('off')});
@@ -1927,7 +1928,7 @@ const TUTO=[
  {t:'ELS CANIS HAN ARRIBAT!',l:['Els canis han envaït la Festa Major d’Horta i ho estan destrossant tot.','Travessa el barri, arriba a Mundet i puja fins a les Cotxeres d’Horta, on es fa la rave.'],pic:'story'},
  {t:'CONTROLS',l:['JOYSTICK: mou-te (també amunt i avall).','COP: pega amb l’arma que portes.','TABAC: llença un paquet i deixa els canis atordits.','ESPECIAL: el poder del teu personatge. Es recarrega sol.'],pic:'ctl'},
  {t:'ESCALES I PORTES',l:['Puja i baixa per les escales amb el joystick (▲ PUJA).','Les persianes s’obren trepitjant un BOTÓ o trobant la CLAU.'],pic:'lad'},
- {t:'ARMES I MONEDES',l:['Tomba canis i aconseguiràs armes noves.','Toca els quadradets de dalt per canviar d’arma.','Cada cani deixa monedes.'],pic:'wep'},
+ {t:'ARMES I MONEDES',l:['Compra armes noves a la BOTIGA (també entre nivells).','Toca els quadradets de dalt per canviar d’arma.','Cada cani deixa monedes.'],pic:'wep'},
  {t:'LA BOTIGA',l:['Amb les monedes, entra a la BOTIGA (botó de dalt a la dreta).','Pots millorar la vida, la força i l’especial de cada personatge, i també les armes.'],pic:'shop'},
  {t:'SETGE I BATALLA',l:['SETGE: defensa les Cotxeres amb barricades, sol o amb fins a 3 col·legues.','BATALLA: tots contra tots, fins a 4. Ensenya el QR i lluiteu en directe!'],pic:'duel'}];
 function drawTuto(){const pg=TUTO[Math.min(tutoP,TUTO.length-1)];ctx.fillStyle='rgba(8,6,22,.94)';ctx.fillRect(0,0,W,VH);
