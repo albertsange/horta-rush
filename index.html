@@ -150,7 +150,7 @@ joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
 const jend=e=>{if(e.pointerId!==jid)return;jid=null;jx=jy=0;knob.style.transform='translate(-50%,-50%)'};
 joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);joy.addEventListener('lostpointercapture',jend);
 const KM={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d'};
-const DEV=location.hash==='#dev';
+const DEV=false;
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;unlockAudio();if(state==='select'&&panel.classList.contains('off')){if(e.key==='ArrowLeft'){selI--;return}if(e.key==='ArrowRight'){selI++;return}}const k=KM[e.key];if(k){e.preventDefault();keys[k]=1;return}
  if(e.repeat)return;const q=e.key.toLowerCase();if(q==='x'||q==='j'||q===' ')aP=1;if(q==='c'||q==='k')tP=1;if(q==='v'||q==='z'||q==='l')sP=1;
  if(DEV&&state==='play'){if('1234'.includes(q)){ev=null;startEvent(['gegants','correfoc','sardanes','mossos'][+q-1])}if(q==='b')items.push({k:'beer',x:p.x+30,y:p.y});if(q==='n'){waves.forEach(w=>w.done=1);enemies.forEach(e=>e.dead=1);lock=null;camX=LV.len-W;p.x=LV.len-20}}
@@ -227,7 +227,7 @@ function makeDeco(th,len,seed){
   for(let x=120;x<len;x+=260)d.trees.push({x:x+R()*60,r:34,h:80})}
  return d;
 }
-function newRun(){score=0;kills=0;dropLvl=0;runFrames=0;p={x:60,y:60,face:1,hp:ch.hp,max:ch.hp,inv:0,atk:0,atkCd:0,hit:null,wi:0,tob:3,spCd:0,walk:0,kb:0,pow:0,splash:0,fined:0};slEl.textContent=ch.btn;rivals=[];passed=new Set();loadRivals();startLevel(0)}
+function newRun(){score=0;kills=0;dropLvl=0;runFrames=0;p={x:60,y:60,face:1,hp:ch.hp,max:ch.hp,inv:0,atk:0,atkCd:0,hit:null,wi:0,tob:3,spCd:0,walk:0,kb:0,pow:0,splash:0,fined:0};slEl.textContent=ch.btn;runId=Math.random().toString(36).slice(2,8).padEnd(6,'0');lastSaved=0;rivals=[];passed=new Set();loadRivals();startLevel(0)}
 function startLevel(i){
  lvl=i;LV=LEVELS[i];clouds=[];warns=[];enemies=[];items=[];projs=[];parts=[];texts=[];fires=[];rings=[];bolts=[];dj=null;ev=null;
  waves=LV.waves.map(w=>({x:w[0],e:w[1],both:!!w[2],f:w[3]==null?-1:w[3],done:0}));
@@ -533,7 +533,7 @@ function levelClear(){
  confetti();
 }
 let conf=[];function confetti(){conf=[];for(let i=0;i<90;i++)conf.push({x:Math.random()*W,y:-Math.random()*VH,vy:1+Math.random()*2,vx:(Math.random()*2-1)*.6,r:Math.random()*6,c:['#fcdd09','#da121a','#2e8b4a','#ffffff','#4d7cff'][i%5]})}
-function endGame(won){state=won?'win':'dead';endT=0;ctlEl.classList.add('off');const rec={name:myName||'Anònim',score,level:lvl+1,fighter:ch.n};const sp=saveScore(rec);setTimeout(()=>openEnd(won,rec,sp),won?1800:1300)}
+function endGame(won){state=won?'win':'dead';endT=0;ctlEl.classList.add('off');const rec={name:myName||'Anònim',score,level:lvl+1,fighter:ch.n+'#'+runId};const sp=saveScore(rec);setTimeout(()=>openEnd(won,rec,sp),won?1800:1300)}
 
 /* ---------- leaderboard ---------- */
 const LKEY='hortarush.scores',NKEY='hortarush.name',BKEY='hortarush.best',CKEY='hortarush.classes';
@@ -551,18 +551,27 @@ async function fetchBoard(t){
   const r=await fetch(u,{headers:hdr()});if(!r.ok)throw 0;return{online:true,list:bestPer(await r.json())}}catch(e){}}
  let l=lsGet(LKEY,[]);if(t==='w')l=l.filter(r=>!r.created_at||new Date(r.created_at)>=since);return{online:false,err:!!(SB_URL&&SB_KEY),list:bestPer(l)}
 }
+let runId='',lastSaved=0;
+const RKEY='hortarush.runs';
+function fname(f){return String(f||'').split('#')[0]}
+function saveLocal(rec){
+ const l=lsGet(LKEY,[]);const i=l.findIndex(r=>r.fighter===rec.fighter);if(i>=0){if(rec.score>l[i].score)l[i]={...rec,created_at:l[i].created_at}}else l.push({...rec,created_at:new Date().toISOString()});
+ l.sort((a,b)=>b.score-a.score);lsSet(LKEY,l.slice(0,50));
+ const rs=lsGet(RKEY,{});const id=String(rec.fighter).split('#')[1]||String(Date.now());rs[id]={c:fname(rec.fighter),s:Math.max(rec.score,(rs[id]||{}).s||0)};const ks=Object.keys(rs);if(ks.length>600)delete rs[ks[0]];lsSet(RKEY,rs);
+}
+async function pushScore(rec,keep){if(!(SB_URL&&SB_KEY))return true;try{const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/scores',{method:'POST',keepalive:!!keep,headers:{...hdr(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:rec.name,score:rec.score,level:rec.level,fighter:rec.fighter})});return r.ok}catch(e){return false}}
 async function saveScore(rec){
  if(!rec.score){rec.pb=false;return null}
- const cs=lsGet(CKEY,{});const o=cs[rec.fighter]||{t:0,g:0};o.t+=rec.score;o.g++;cs[rec.fighter]=o;lsSet(CKEY,cs);
- const l=lsGet(LKEY,[]);l.push({...rec,created_at:new Date().toISOString()});l.sort((a,b)=>b.score-a.score);lsSet(LKEY,l.slice(0,50));
- const pb=lsGet(BKEY,0);lsSet(BKEY,Math.max(pb,rec.score));rec.pb=rec.score>pb;
- if(SB_URL&&SB_KEY){try{const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/scores',{method:'POST',headers:{...hdr(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:rec.name,score:rec.score,level:rec.level,fighter:rec.fighter})});return r.ok}catch(e){return false}}
- return true;
+ saveLocal(rec);const pb=lsGet(BKEY,0);lsSet(BKEY,Math.max(pb,rec.score));rec.pb=rec.score>pb;
+ if(rec.score<=lastSaved)return true;lastSaved=rec.score;return pushScore(rec,false);
 }
-function sumClasses(rows){const m={};for(const c of CHARS)m[c.n]={name:c.n,id:c.id,total:0,games:0};for(const r of rows){const k=r.fighter;if(m[k]){m[k].total+=Number(r.score)||0;m[k].games++}}return Object.values(m).sort((a,b)=>b.total-a.total)}
+function saveOnLeave(){if(state!=='play'||!p||!runId||score<=lastSaved)return;const rec={name:myName||'Anònim',score,level:lvl+1,fighter:ch.n+'#'+runId};saveLocal(rec);lastSaved=score;pushScore(rec,true)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveOnLeave()});
+addEventListener('pagehide',saveOnLeave);
+function sumClasses(rows){const runs=new Map();rows.forEach((r,i)=>{const f=String(r.fighter||'');const k=f.includes('#')?f:f+'#old'+i;const v=Number(r.score)||0;if(!runs.has(k)||v>runs.get(k))runs.set(k,v)});const m={};for(const c of CHARS)m[c.n]={name:c.n,id:c.id,total:0,games:0};for(const [k,v] of runs){const c=fname(k);if(m[c]){m[c].total+=v;m[c].games++}}return Object.values(m).sort((a,b)=>b.total-a.total)}
 async function fetchClasses(){
  if(SB_URL&&SB_KEY){try{const all=[];for(let pg=0;pg<20;pg++){const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/scores?select=fighter,score&order=id.asc&limit=1000&offset='+(pg*1000),{headers:hdr()});if(!r.ok)throw 0;const j=await r.json();all.push(...j);if(j.length<1000)break}return{online:true,list:sumClasses(all)}}catch(e){}}
- const cs=lsGet(CKEY,{});return{online:false,err:!!(SB_URL&&SB_KEY),list:CHARS.map(c=>({name:c.n,id:c.id,total:(cs[c.n]||{}).t||0,games:(cs[c.n]||{}).g||0})).sort((a,b)=>b.total-a.total)}}
+ const rs=lsGet(RKEY,{});return{online:false,err:!!(SB_URL&&SB_KEY),list:sumClasses(Object.entries(rs).map(([id,o])=>({fighter:o.c+'#'+id,score:o.s})))}}
 async function renderClasses(){const ul=$('plist');ul.textContent='';const res=await fetchClasses();if(tab!=='c')return;ul.textContent='';const top=res.list[0]&&res.list[0].total||1;
  res.list.forEach((r,i)=>{const li=document.createElement('li');if(r.id===ch.id)li.className='me';const a=document.createElement('span');if(i<3&&r.total>0){a.className='md';a.textContent=MED[i]}else a.textContent=(i+1)+'.';
   const n=document.createElement('span');n.className='n';n.textContent=r.name;const sm=document.createElement('small');sm.textContent=r.games+' partides';n.appendChild(sm);const bar=document.createElement('i');bar.style.cssText='display:block;height:4px;border-radius:2px;margin-top:4px;background:#7d3cb0;width:'+Math.round(100*r.total/top)+'%';n.appendChild(bar);
@@ -581,7 +590,7 @@ async function renderList(){
  res.list.forEach((r,i)=>{const isMe=String(r.name).toLowerCase()===me;if(isMe)myPos=i;if(i>=25&&!isMe)return;
   const li=document.createElement('li');if(isMe)li.className='me';
   const a=document.createElement('span');if(i<3){a.className='md';a.textContent=MED[i]}else a.textContent=(i+1)+'.';
-  const n=document.createElement('span');n.className='n';n.textContent=String(r.name||'?');const sm=document.createElement('small');sm.textContent=String(r.fighter||'')+' · nivell '+String(r.level||1)+' · '+tier(Number(r.score)||0);n.appendChild(sm);
+  const n=document.createElement('span');n.className='n';n.textContent=String(r.name||'?');const sm=document.createElement('small');sm.textContent=fname(r.fighter)+' · nivell '+String(r.level||1)+' · '+tier(Number(r.score)||0);n.appendChild(sm);
   const sc=document.createElement('span');sc.className='s';sc.textContent=Number(r.score||0).toLocaleString('ca');li.append(a,n,sc);ul.appendChild(li)});
  const pm=$('pme');
  if(myPos>=0){const above=res.list[myPos-1];pm.textContent='Ets el #'+(myPos+1)+(t==='w'?' aquesta setmana':' de sempre')+(above?' · et falten '+(Number(above.score)-Number(res.list[myPos].score)+1).toLocaleString('ca')+' punts per superar '+String(above.name):' · ets el número 1!')}
@@ -594,7 +603,7 @@ function showPanel(mode){pmode=mode;panel.classList.remove('off');
 function openName(next){nameNext=next;showPanel('name');$('ptitle').textContent='Com et dius?';$('psub').textContent='Aquest nom sortirà al rànquing perquè els teus col·legues vegin qui mana.';$('pname').value=myName;setTimeout(()=>{try{$('pname').focus()}catch(e){}},50)}
 function openBoard(){showPanel('board');$('ptitle').textContent='Rànquing';$('psub').textContent=myName?'Jugues com a '+myName+'.':'';$('pclose').textContent='Tancar';renderList()}
 async function openEnd(won,rec,sp){
- showPanel('end');lastRec=rec;$('ptitle').textContent=won?'Has arribat a Mundet!':'T’han tombat!';$('psub').textContent=rec.name+' · '+rec.fighter+' · nivell '+rec.level;$('pclose').textContent='Tornar a jugar';
+ showPanel('end');lastRec=rec;$('ptitle').textContent=won?'Has arribat a Mundet!':'T’han tombat!';$('psub').textContent=rec.name+' · '+fname(rec.fighter)+' · nivell '+rec.level;$('pclose').textContent='Tornar a jugar';
  const big=$('pbig');big.textContent='';const sc=document.createElement('div');sc.className='sc';sc.textContent=rec.score.toLocaleString('ca')+' pts';const ti=document.createElement('span');ti.className='ti';ti.textContent=tier(rec.score);big.append(sc,ti);
  if(passed.size){const ex=document.createElement('div');ex.className='ex';ex.style.color='#cfcfe0';ex.textContent='Has superat '+passed.size+' jugador'+(passed.size>1?'s':'')+' en aquesta partida';big.appendChild(ex)}
  tab='w';syncTabs();const ok=await sp;if(rec.pb&&rec.score>0){const ex=document.createElement('div');ex.className='ex';ex.textContent='🔥 Nou rècord personal!';big.appendChild(ex)}
@@ -612,7 +621,7 @@ $('pclose').addEventListener('click',()=>{const m=pmode;panel.classList.add('off
 rkEl.addEventListener('click',e=>{e.stopPropagation();openBoard()});
 panel.addEventListener('pointerdown',e=>e.stopPropagation());
 updateRk();
-if(DEV)window.__hr={st:()=>({x:p&&p.x,y:p&&p.y,f:p&&p.f,cl:!!(p&&p.cl),gates:gates.map(g=>g.open),btns:btns.map(b=>b.on),lvl,en:enemies.filter(e=>!e.dead).map(e=>[e.type,Math.round(e.x),e.f]),lock:!!lock,state}),tp:(x,y,f)=>{p.x=x;p.y=y;p.f=f;lock=null;waves.forEach(w=>{if(w.x<=x)w.done=1});camX=Math.max(0,Math.min(LV.len-W,x-W*.42))},go:l=>startLevel(l)};
+if(DEV)window.__hr={st:()=>({x:p&&p.x,y:p&&p.y,f:p&&p.f,cl:!!(p&&p.cl),gates:gates.map(g=>g.open),btns:btns.map(b=>b.on),lvl,en:enemies.filter(e=>!e.dead).map(e=>[e.type,Math.round(e.x),e.f]),lock:!!lock,state}),tp:(x,y,f)=>{p.x=x;p.y=y;p.f=f;lock=null;waves.forEach(w=>{if(w.x<=x)w.done=1});camX=Math.max(0,Math.min(LV.len-W,x-W*.42))},go:l=>startLevel(l),sc:n=>{score+=n}};
 
 /* ---------- drawing helpers ---------- */
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
