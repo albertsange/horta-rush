@@ -986,12 +986,18 @@ let myName=lsGet(NKEY,''),rivals=[],passed=new Set(),tab='a',pmode=null,nameNext
 const TIERS=[[0,'Novell del barri'],[8000,'Habitual de la Festa Major'],[25000,'Terror dels canis'],[50000,'Heroi d’Horta'],[90000,'Llegenda del barri'],[150000,'Rei de Mundet']];
 function tier(sc){let t=TIERS[0][1];for(const [m,n] of TIERS)if(sc>=m)t=n;return t}
 function weekStart(){const d=new Date();const day=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-day);return d}
+function tfetch(u,o){const c=new AbortController();const t=setTimeout(()=>c.abort(),8000);return fetch(u,{...(o||{}),signal:c.signal}).finally(()=>clearTimeout(t))}
 function hdr(){const h={apikey:SB_KEY};if(SB_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SB_KEY;return h}
 function bestPer(list){const m=new Map();for(const r of list){const k=String(r.name||'').trim().toLowerCase();if(!k)continue;const o=m.get(k);if(!o||Number(r.score)>Number(o.score))m.set(k,r)}return[...m.values()].sort((a,b)=>b.score-a.score)}
-async function fetchBoard(t){
+const BC={};function bcClear(){for(const k in BC)delete BC[k];try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('hortarush.bc.'))localStorage.removeItem(k)}}catch(e){}}
+function cachedLoad(key,net,redraw){const c=BC[key]||lsGet('hortarush.bc.'+key,null);if(c&&Date.now()-c.at<20000)return Promise.resolve(c.res);
+ const p=net().then(res=>{if(res&&res.online){const e={at:Date.now(),res};BC[key]=e;try{lsSet('hortarush.bc.'+key,e)}catch(_){}}return res});
+ if(c){p.then(res=>{if(res&&res.online&&JSON.stringify(res.list)!==JSON.stringify(c.res.list))redraw()});return Promise.resolve(c.res)}return p}
+function fetchBoard(t){return cachedLoad('b'+t+(t==='z'?zFilt:''),()=>fetchBoardNet(t),()=>{if(pmode==='board'&&tab===t)renderList()})}
+async function fetchBoardNet(t){
  const since=weekStart();
  if(SB_URL&&SB_KEY){try{let u=SB_URL.replace(/\/$/,'')+'/rest/v1/scores?select=name,score,level,fighter,created_at&order=score.desc&limit=300'+(t==='s'?'&fighter=like.S%7C*':t==='z'?'&fighter=like.Z%7C*':'&or=(fighter.is.null,and(fighter.not.like.S%7C*,fighter.not.like.Z%7C*))');if(t==='w')u+='&created_at=gte.'+encodeURIComponent(since.toISOString());
-  const r=await fetch(u,{headers:hdr()});if(!r.ok)throw 0;return{online:true,list:bestPer(zf(t,await r.json()))}}catch(e){}}
+  const r=await tfetch(u,{headers:hdr()});if(!r.ok)throw 0;return{online:true,list:bestPer(zf(t,await r.json()))}}catch(e){}}
  let l=lsGet(LKEY,[]).filter(r=>fmode(r.fighter)===(t==='s'?'S':t==='z'?'Z':''));if(t==='w')l=l.filter(r=>!r.created_at||new Date(r.created_at)>=since);return{online:false,err:!!(SB_URL&&SB_KEY),list:bestPer(zf(t,l))}
 }
 let runId='',lastSaved=0;
@@ -1012,6 +1018,7 @@ function saveLocal(rec){
 async function pushScore(rec,keep){if(!(SB_URL&&SB_KEY))return true;try{const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/scores',{method:'POST',keepalive:!!keep,headers:{...hdr(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:rec.name,score:rec.score,level:rec.level,fighter:rec.fighter})});return r.ok}catch(e){return false}}
 async function saveScore(rec){
  if(!rec.score){rec.pb=false;return null}
+ bcClear();
  saveLocal(rec);const pb=lsGet(BKEY,0);lsSet(BKEY,Math.max(pb,rec.score));rec.pb=rec.score>pb;
  if(rec.score<=lastSaved)return true;lastSaved=rec.score;return pushScore(rec,false);
 }
@@ -1019,8 +1026,9 @@ function saveOnLeave(){if(state!=='play'||!p||!runId||score<=lastSaved)return;co
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){saveOnLeave();if(state==='play'&&!paused&&!coop)pauseGame()}});
 addEventListener('pagehide',saveOnLeave);
 function sumClasses(rows){const runs=new Map();rows.forEach((r,i)=>{const f=String(r.fighter||'');if(isS(f))return;const k=f.includes('#')?f:f+'#old'+i;const v=Number(r.score)||0;if(!runs.has(k)||v>runs.get(k))runs.set(k,v)});const m={};for(const c of CHARS)m[c.n]={name:c.n,id:c.id,total:0,games:0};for(const [k,v] of runs){const c=fname(k);if(m[c]){m[c].total+=v;m[c].games++}}return Object.values(m).sort((a,b)=>b.total-a.total)}
-async function fetchClasses(){
- if(SB_URL&&SB_KEY){try{const all=[];for(let pg=0;pg<20;pg++){const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/scores?select=fighter,score&order=id.asc&limit=1000&offset='+(pg*1000),{headers:hdr()});if(!r.ok)throw 0;const j=await r.json();all.push(...j);if(j.length<1000)break}return{online:true,list:sumClasses(all)}}catch(e){}}
+function fetchClasses(){return cachedLoad('cls',fetchClassesNet,()=>{if(pmode==='board'&&tab==='c')renderList()})}
+async function fetchClassesNet(){
+ if(SB_URL&&SB_KEY){try{const all=[];for(let pg=0;pg<20;pg++){const r=await tfetch(SB_URL.replace(/\/$/,'')+'/rest/v1/scores?select=fighter,score&order=id.asc&limit=1000&offset='+(pg*1000),{headers:hdr()});if(!r.ok)throw 0;const j=await r.json();all.push(...j);if(j.length<1000)break}return{online:true,list:sumClasses(all)}}catch(e){}}
  const rs=lsGet(RKEY,{});return{online:false,err:!!(SB_URL&&SB_KEY),list:sumClasses(Object.entries(rs).map(([id,o])=>({fighter:o.c+'#'+id,score:o.s})))}}
 async function renderClasses(){const ul=$('plist');ul.textContent='';const res=await fetchClasses();if(tab!=='c')return;ul.textContent='';const top=res.list[0]&&res.list[0].total||1;
  res.list.forEach((r,i)=>{const li=document.createElement('li');if(r.id===ch.id)li.className='me';const a=document.createElement('span');if(i<3&&r.total>0){a.className='md';a.textContent=MED[i]}else a.textContent=(i+1)+'.';
@@ -1348,7 +1356,7 @@ function checkDuelHash(){const mh=/^#(duel|coop)-([a-z0-9]{4,8})$/.exec(location
 checkDuelHash();addEventListener('hashchange',checkDuelHash);
 if(DEV)window.__mp=()=>({state,score,zR,zCash,hp:p&&p.hp,down:p&&p.down,dead:p&&p.dead,x:p&&Math.round(p.x),peers:lobby?lobby.peers.size:-1,opps:duel?opps().map(o=>[o.name,o.hp,o.dead?1:0]):null,res:duel&&duel.res,coop:coop?[...coop.peers.values()].map(o=>[o.name,Math.round(o.x),o.hp,o.down?1:0]):null,en:enemies.filter(e=>!e.dead).length,owned:p&&p.owned?[...p.owned]:null,kills});
 async function renderDuels(){const ul=$('plist');ul.textContent='';let rows=null,online=false;
- if(SB_URL&&SB_KEY){try{rows=[];for(let pg=0;pg<20;pg++){const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/duels?select=winner,loser&order=id.asc&limit=1000&offset='+(pg*1000),{headers:hdr()});if(!r.ok)throw 0;const j=await r.json();rows.push(...j);if(j.length<1000)break}online=true}catch(e){rows=null}}
+ if(SB_URL&&SB_KEY){try{rows=[];for(let pg=0;pg<20;pg++){const r=await tfetch(SB_URL.replace(/\/$/,'')+'/rest/v1/duels?select=winner,loser&order=id.asc&limit=1000&offset='+(pg*1000),{headers:hdr()});if(!r.ok)throw 0;const j=await r.json();rows.push(...j);if(j.length<1000)break}online=true}catch(e){rows=null}}
  if(!rows)rows=lsGet('hortarush.duels',[]);if(tab!=='d')return;
  const m=new Map();const g=n=>{const k=String(n||'?');if(!m.has(k))m.set(k,{name:k,w:0,l:0});return m.get(k)};for(const r of rows){g(r.winner).w++;g(r.loser).l++}
  const list=[...m.values()].sort((a,b)=>b.w-a.w||(b.w/(b.w+b.l))-(a.w/(a.w+a.l)));ul.textContent='';
