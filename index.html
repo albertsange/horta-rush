@@ -255,6 +255,9 @@ function jmove(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r
 joy.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();jid=e.pointerId;try{joy.setPointerCapture(jid)}catch(_){}jmove(e)});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
 const jend=e=>{if(e.pointerId!==jid)return;jid=null;jx=jy=0;knob.style.transform='translate(-50%,-50%)'};
+function resetInput(){jid=null;jx=jy=0;knob.style.transform='translate(-50%,-50%)';for(const k in keys)keys[k]=0;aP=tP=sP=0;for(const b of document.querySelectorAll('.b.on'))b.classList.remove('on')}
+addEventListener('pointerup',jend,true);addEventListener('pointercancel',jend,true);addEventListener('blur',resetInput);
+addEventListener('touchend',e=>{if(!e.touches.length&&jid!=null)resetInput()},true);addEventListener('touchcancel',()=>resetInput(),true);
 joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);joy.addEventListener('lostpointercapture',jend);
 const KM={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d'};
 const DEV=false;
@@ -465,6 +468,7 @@ function update(){
   if(fo(p)<0&&p.y<18){p.hint=1;if(my<-.5){startClimb(p,l.p,l.x);break}}
   else if(fo(p)===l.p&&p.y>PB-16){p.hint=2;if(my>.5){startClimb(p,-1,l.x);break}}}
  }
+ watchdog();
  if(p.inv>0)p.inv--;if(p.spCd>0)p.spCd--;if(p.pow>0)p.pow--;if(p.fined>0)p.fined--;
  if(p.comboT>0){p.comboT--;if(p.comboT===0)p.combo=0}
  if(ch.id==='sanfran'&&frames%1800===0&&p.hp<p.max){p.hp++;say(p.x,sy(p)-70,'Sempre a punt! +1','#7cf29a')}
@@ -758,6 +762,7 @@ function openOpt(){showPanel('opt');$('ptitle').textContent='⚙️ Opcions';$('
  row('Nom','Surt al rànquing',()=>myName||'—',()=>openName(()=>{openOpt()}),v=>'CANVIA');
  row('Tutorial','Torna a veure la història i els controls',()=>0,()=>{panel.classList.add('off');pmode=null;tutoP=0;tutoNext='title';state='tuto'},()=>'VEURE');
  if(document.documentElement.requestFullscreen)row('Pantalla completa','',()=>!!document.fullscreenElement,()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}},v=>document.fullscreenElement?'SORTIR':'ACTIVAR');
+ {const er=lsGet('hortarush.err',null);if(er)row('Informe d’error','Si el joc t’ha fallat, copia-ho i envia-ho a qui el fa',()=>0,()=>{const t='Horta Rush error '+JSON.stringify(er)+' UA:'+navigator.userAgent;try{navigator.clipboard.writeText(t);toastMsg('COPIAT!','Enganxa-ho en un missatge','#9fd8ff')}catch(e){prompt('Copia això:',t)}},()=>'COPIA')}
  const n=document.createElement('p');n.id='pnote';n.style.marginTop='14px';n.textContent='Horta Rush · fet al barri, per al barri. Gratis i sense anuncis.';box.appendChild(n)}
 $('chB').addEventListener('click',e=>{e.stopPropagation();unlockAudio();openCh()});
 $('survB').addEventListener('click',e=>{e.stopPropagation();unlockAudio();selMode='surv';state=lsGet('hortarush.tuto',0)?'select':'tuto';tutoP=0;tutoNext='select';rkEl.classList.add('off')});
@@ -812,12 +817,29 @@ function openPause(){showPanel('pause');$('ptitle').textContent='⏸ PAUSA';$('p
  for(const [k,v] of [['PUNTS',score.toLocaleString('ca')],['KOs',kills],['TEMPS',Math.floor(s/60)+':'+String(s%60).padStart(2,'0')]]){const d=document.createElement('div');d.textContent=k;const b=document.createElement('b');b.textContent=v;d.appendChild(b);st.appendChild(d)}box.appendChild(st);
  const mk=(t,bg,fn)=>{const b=document.createElement('button');b.className='px';b.style.background=bg;b.textContent=t;b.addEventListener('click',fn);box.appendChild(b);return b};
  mk('⚙️ OPCIONS','#3a3266',()=>openOpt());
+ mk('🆘 ESTIC ENCALLAT','#8a5a12',()=>{resumeGame();unstick(false)});
  mk('🔁 REINICIA','#2a6fb0',()=>{if(quitArm!==2){quitArm=2;rb.textContent='SEGUR? TOCA UN ALTRE COP';return}const sv=SURV;saveOnLeave();paused=false;panel.classList.add('off');pmode=null;if(sv)startSurv();else newRun()});
  const rb=box.lastChild;
  const qb=mk('🏠 SURT AL MENÚ','#b0363f',()=>{if(quitArm!==1){quitArm=1;qb.textContent='SEGUR? ES DESA LA PUNTUACIÓ';return}quitRun()});
 }
 function quitRun(){saveOnLeave();paused=false;panel.classList.add('off');pmode=null;ctlEl.classList.add('off');SURV=0;selMode='run';state='title';banner=null;p=null;LV=LEVELS[0];deco=null;toasts=[]}
 $('pauB').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pauseGame()});
+
+/* anti-encallament */
+function unstick(silent){if(!p)return;resetInput();p.cl=null;p.stun=0;p.splash=0;p.kb=0;p.atk=0;
+ const lo=(lock?lock.l:camX)+24,hi=Math.min(lock?lock.r:camX+W,LV.len)-24;
+ if(fo(p)>=0){const pl=LV.plats[fo(p)];if(!pl||p.x<pl.x0||p.x>pl.x1){p.f=-1}}
+ if(!(p.y>=0&&p.y<=BAND))p.y=BAND/2;if(!(p.x>=lo&&p.x<=hi))p.x=Math.max(lo,Math.min(hi,isFinite(p.x)?p.x:lo));
+ if(fo(p)<0)for(const g of gates)if(!g.open&&Math.abs(p.x-g.x)<14)p.x=g.x-16;
+ floorLim(p);
+ if(lock)for(const e of lock.w)if(!e.dead&&!e.gone)e.unr=9999;
+ if(!silent){say(p.x,sy(p)-80,'Desencallat!','#7cf29a',true);burst(p.x,sy(p)-30,'#ffffff',18,3)}}
+let wdT=0,wdX=0,wdY=0;
+function watchdog(){if(!p||p.stun>0||p.cl||paused){wdT=0;return}const inp=Math.hypot(jx+(keys.r-keys.l),jy+(keys.d-keys.u));
+ if(inp<.5||Math.abs(p.x-wdX)>.5||Math.abs(p.y-wdY)>.5){wdT=0;wdX=p.x;wdY=p.y;return}
+ // input held but no movement at all (not even sideways) for 4 s: something is wrong
+ {const lo=lock?lock.l:camX,hi=Math.min(lock?lock.r:camX+W,LV.len),f=fo(p),pl=f>=0&&LV.plats[f];const nearX=p.x<lo+16||p.x>hi-16||gates.some(g=>!g.open&&Math.abs(p.x-g.x)<14)||(pl&&(p.x<pl.x0+14||p.x>pl.x1-14));const nearY=p.y<9||p.y>(f>=0?PB:BAND)-9,ix=Math.abs(jx+(keys.r-keys.l)),iy=Math.abs(jy+(keys.d-keys.u));if((nearX||ix<.3)&&(nearY||iy<.3)){wdT=0;return}}
+ if(++wdT>240){wdT=0;unstick(false)}}
 
 /* ---------- leaderboard ---------- */
 const LKEY='hortarush.scores',NKEY='hortarush.name',BKEY='hortarush.best',CKEY='hortarush.classes';
@@ -1653,7 +1675,10 @@ const sv=(state==='select'||state==='clear')&&panel.classList.contains('off');if
  if(paused&&state==='play'){ctx.fillStyle='rgba(8,6,22,.55)';ctx.fillRect(0,0,W,VH)}
 }
 let last=performance.now(),acc=0;
-function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();acc-=1000/60}render();requestAnimationFrame(loop)}
+let errN=0;
+function logErr(e,where){errN++;const r={t:new Date().toISOString(),w:where,st:state,lv:lvl+1,ch:ch&&ch.id,surv:SURV?survN:0,s:String(e&&(e.stack||e.message)||e).slice(0,700)};try{console.error(e);localStorage.setItem('hortarush.err',JSON.stringify(r))}catch(_){}
+ if(state==='play'&&p&&errN%120===1){try{unstick(true)}catch(_){}}}
+function loop(now){requestAnimationFrame(loop);acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){try{update()}catch(e){logErr(e,'update')}acc-=1000/60}try{render()}catch(e){logErr(e,'render');try{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1}catch(_){}}}
 requestAnimationFrame(loop);
 }
 </script>
