@@ -289,7 +289,7 @@ addEventListener('touchend',e=>{if(!e.touches.length&&jid!=null)resetInput()},tr
 joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);joy.addEventListener('lostpointercapture',jend);
 const KM={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d'};
 const DEV=false;
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;unlockAudio();if(DEV&&state==='select'&&e.key==='c'){selI=selA=CHARS.findIndex(c=>c.id==='castell');return}if(state==='select'&&panel.classList.contains('off')){if(e.key==='ArrowLeft'){selI--;return}if(e.key==='ArrowRight'){selI++;return}}const k=KM[e.key];if(k){e.preventDefault();keys[k]=1;return}
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;unlockAudio();if(DEV&&state==='select'&&(e.key==='c'||e.key==='d')){selI=selA=CHARS.findIndex(c=>c.id===(e.key==='c'?'castell':'diables'));return}if(state==='select'&&panel.classList.contains('off')){if(e.key==='ArrowLeft'){selI--;return}if(e.key==='ArrowRight'){selI++;return}}const k=KM[e.key];if(k){e.preventDefault();keys[k]=1;return}
  if(e.repeat)return;const q=e.key.toLowerCase();if(q==='e'&&state==='play'&&SETGE){zBuy();return}if((q==='p'||e.key==='Escape')&&state==='play'){paused?resumeGame():pauseGame();return}if(q==='x'||q==='j'||q===' ')aP=1;if(q==='q'&&state==='play'&&p){const o=[...p.owned].sort((a,b)=>a-b);p.wi=o[(o.indexOf(p.wi)+1)%o.length]}if(q==='c'||q==='k')tP=1;if(q==='v'||q==='z'||q==='l')sP=1;
  if(DEV&&state==='play'){if('1234'.includes(q)){ev=null;startEvent(['gegants','correfoc','sardanes','mossos'][+q-1])}if(q==='b')items.push({k:'beer',x:p.x+30,y:p.y});if(q==='n'){waves.forEach(w=>w.done=1);enemies.forEach(e=>e.dead=1);lock=null;camX=LV.len-W;p.x=LV.len-20}}
  if(e.key==='Enter'||e.key===' ')menuKey()});
@@ -321,6 +321,7 @@ const SKIN={
  R:{skin:'#e8b58a',top:'#e07a1f',pants:'#e07a1f',stripe:'#111',shoes:'#fafafa',hairS:'cap',chain:1,zip:1,shades:1,sleeve:'#e07a1f'},
  K:{skin:'#e8b58a',top:'#6a3fd1',pants:'#6a3fd1',stripe:'#ffd23f',shoes:'#fafafa',hairS:'cap',chain:1,zip:1,shades:1,crown:1,sleeve:'#6a3fd1'},
  diable:{skin:'#e8b58a',top:'#b01e23',pants:'#111',shoes:'#111',hairS:'horns',sleeve:'#b01e23'},
+ diables:{skin:'#e8b58a',top:'#b01e23',pants:'#111',shoes:'#111',hairS:'horns',sleeve:'#b01e23',stripe:'#ffb000'},
  mosso:{skin:'#e8c0a0',top:'#1d2a4a',pants:'#1d2a4a',shoes:'#111',hairS:'police',sleeve:'#1d2a4a'}};
 const ET={
  b:{hp:4,spd:1.1,sc:1.5,pts:100,beh:'melee'},p:{hp:6,spd:1.35,sc:1.5,pts:150,beh:'melee'},
@@ -335,7 +336,8 @@ const CHARS=[
  {id:'horteres',n:'Horteres',perk:'Organitzades i fortes: +1 de mal als caps finals.',sp:'Punt lila: aturen les agressions i els canis no poden pegar',btn:'LILA',hp:6,spd:2.3,dmgB:0,rangeB:0,cd:540},
  {id:'queixal',n:'Queixal',perk:'Perroflauta zen: a vegades els cops ni li arriben.',sp:'Fumar-se un porro',btn:'PORRO',hp:6,spd:2.2,dmgB:0,rangeB:0,cd:540},
  {id:'sanfran',n:'Sanfran',perk:'Escolta. Sempre a punt: recupera vida amb el temps.',sp:'Ritual sectari de Baden-Powell',btn:'SECTA',hp:6,spd:2.3,dmgB:0,rangeB:2,cd:480},
- {id:'castell',n:'Colla Castellera',perk:'Bugaderes! Xip xap! Té un cor més que els altres.',sp:'Fan un pilar i cauen sobre els canis',btn:'PILAR',hp:7,spd:2.1,dmgB:0,rangeB:0,cd:540}];
+ {id:'castell',n:'Colla Castellera',perk:'Bugaderes! Xip xap! Té un cor més que els altres.',sp:'Fan un pilar i cauen sobre els canis',btn:'PILAR',hp:7,spd:2.1,dmgB:0,rangeB:0,cd:540},
+ {id:'diables',n:'Diables',perk:'Viuen entre espurnes: el foc del correfoc no els fa mal.',sp:'Ball de foc: un cercle d’espurnes que crema els canis',btn:'FOC',hp:6,spd:2.3,dmgB:0,rangeB:0,cd:540}];
 const PB=40;
 const LEVELS=[
  {n:'El pis de festes',th:'flat',len:1300,waves:[[220,'b'],[560,'bb'],[860,'bbs',1],[1150,'pb',1]],ev:[],plats:[],lad:[],gates:[{x:1080}],btns:[{x:960,y:24,f:-1,g:0}],keys:[]},
@@ -469,6 +471,7 @@ function stunAt(x,y,f){
 
 /* Colla castellera: the pilar */
 let pilars=[];
+function fireSparks(x,y){for(let k=0;k<3;k++){const a=tick*.25+k*2.09+Math.random()*.4,r=34+Math.random()*16;parts.push({x:x+Math.cos(a)*r,y:y-22+Math.sin(a)*r*.45,vx:Math.cos(a)*.6,vy:-.6-Math.random(),t:16+Math.random()*10,c:Math.random()<.5?'#ffd23f':'#ff6a1a'})}}
 function makePilar(x,y,f,h,mine){const b=h*16;return{x,y,f,h,t:0,shout:b+8,fallAt:b+44,hitAt:b+66,end:b+110,mine}}
 function pilarStep(onHit){for(const q of pilars){q.t++;
  if(q.t<q.h*16&&q.t%16===1)tone(330+((q.t/16)|0)*110,.12,'triangle',.05);
@@ -482,6 +485,7 @@ function drawPilar(q){const X=q.x,Y=GT+q.y;const fall=q.t>q.fallAt?Math.min(1,(q
  ctx.restore();ctx.globalAlpha=1}
 function special(){
  if(p.spCd>0)return;prog('special',1);
+ if(ch.id==='diables'){p.fire=270;p.spCd=p.cdMax;say(p.x,sy(p)-80,['Visca el foc!','Foc, foc, foc!','Que cremi!'][(Math.random()*3)|0],'#ff8a2a',true);tone(110,.8,'sawtooth',.05,60);[523,659,523,784].forEach((f,i)=>setTimeout(()=>tone(f,.1,'square',.04),i*90));return}
  if(ch.id==='castell'){if(fo(p)>=0||p.cl){say(p.x,sy(p)-60,'Aquí no hi cap el pilar!','#ffcf9a');return}const h=Math.random()<.5?2:3;pilars.push(makePilar(p.x+p.face*28,p.y,p.face,h,1));p.spCd=p.cdMax;say(p.x,sy(p)-80,'Bugaderes! Xip xap!','#7cf29a',true);return}
  if(ch.id==='arraner'){projs.push({k:'molo',x:p.x+p.face*14,y:p.y,f:fo(p),z:34,vx:p.face*4.4,vz:4,rot:0,life:200});p.spCd=p.cdMax;sfx.thr()}
  else if(ch.id==='cadiraire'){projs.push({k:'chair',x:p.x+p.face*14,y:p.y,f:fo(p),z:26,vx:p.face*6.5,vz:0,rot:0,life:120,face:p.face,hs:new Set()});p.spCd=p.cdMax;sfx.thr()}
@@ -616,6 +620,7 @@ function update(){
  clouds=clouds.filter(c=>c.t>0);
  for(const w of warns){w.t--;if(w.t===0){bolts.push({x:w.x,y:w.y,f:w.f,t:30,host:1});sfx.bolt();shake=6;if(sameF(p,w)&&Math.abs(p.x-w.x)<28&&Math.abs(p.y-w.y)<16)hurtPlayer(2,w.x)}}
  warns=warns.filter(w=>w.t>0);
+ if(p.fire>0){p.fire--;fireSparks(p.x,sy(p));if(p.fire%15===0)for(const e of enemies){if(e.dead||e.gone||e.cl||!sameF(e,p))continue;const dx=e.x-p.x;if(Math.abs(dx)<58&&Math.abs(e.y-p.y)<22){damage(e,2,dx>0?1:-1,'p');if(!e.dead&&!e.boss){e.x+=(dx>0?1:-1)*10;e.wind=0}if(Math.random()<.25)say(e.x,sy(e)-60,['Crema!','Ai, ai, ai!','Quina calor!'][(Math.random()*3)|0],'#ffcf9a')}}}
  if(pilars.length)pilarStep((q,reach)=>{for(const e of enemies){if(e.dead||e.gone||e.cl||fo(e)>=0)continue;const d=(e.x-q.x)*q.f;if(d>-10&&d<reach&&Math.abs(e.y-q.y)<26){damage(e,2+q.h,q.f,'p');if(!e.dead&&!e.boss){e.stun=Math.max(e.stun|0,90);e.wind=0}}}});
  if(emb>0)emb--;for(const b of bolts)b.t--;bolts=bolts.filter(b=>b.t>0);if(flash>0)flash--;
  // items
@@ -731,7 +736,7 @@ function updateEvent(){
  if(T==='correfoc'){let out=true;for(const d of ev.d){d.x-=1.7;d.walk+=.3;if(d.x>camX-60)out=false;
    if(tick%2===0)for(let k=0;k<3;k++){const a=Math.random()*6.28,v=1+Math.random()*3;parts.push({x:d.x+8,y:sy(d)-58,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:18+Math.random()*12,c:Math.random()<.5?'#ffd23f':'#ff8a2a'})}
    if(ev.t%15===0){for(const e of enemies)if(!e.dead&&!e.gone&&fo(e)<0&&Math.abs(e.x-d.x)<36&&Math.abs(e.y-d.y)<18)damage(e,1,-1,'x');
-    if(fo(p)<0&&Math.abs(p.x-d.x)<28&&Math.abs(p.y-d.y)<14){hurtPlayer(1,d.x);say(p.x,sy(p)-70,'Espurnes!','#ff8a2a')}}}
+    if(ch.id!=='diables'&&fo(p)<0&&Math.abs(p.x-d.x)<28&&Math.abs(p.y-d.y)<14){hurtPlayer(1,d.x);say(p.x,sy(p)-70,'Espurnes!','#ff8a2a')}}}
   if(out||ev.t>1200)ev=null;return}
  if(T==='sardanes'){for(const e of enemies)if(!e.dead&&!e.gone){e.stun=Math.max(e.stun,e.boss?(ev.t%3===0?1:0):2);e.dance=1;e.wind=0}
   if(ev.t>ev.dur)ev=null;return}
@@ -799,7 +804,7 @@ const ACH=[
  {id:'z5',ic:'🪵',n:'Barricada',d:'Arriba a la ronda 5 del Setge',r:60,k:'setge',v:5,max:1},
  {id:'z10',ic:'🏚️',n:'Resistència d’Horta',d:'Arriba a la ronda 10 del Setge',r:200,k:'setge',v:10,max:1},
  {id:'pl',ic:'🔨',n:'Fuster del barri',d:'Posa 50 taulons',r:80,k:'plank',v:50},
- {id:'all',ic:'🏘️',n:'Tot el barri',d:'Juga amb les 8 entitats',r:100,k:'cls',v:8},
+ {id:'all',ic:'🏘️',n:'Tot el barri',d:'Juga amb les 9 entitats',r:100,k:'cls',v:9},
  {id:'du',ic:'⚔️',n:'Guanyador de batalles',d:'Guanya una batalla en línia',r:80,k:'duel',v:1},
  {id:'shop',ic:'🛒',n:'Ben equipat',d:'Compra 5 millores a la botiga',r:60,k:'buy',v:5},
  {id:'day',ic:'🎯',n:'Constància',d:'Completa els 3 reptes d’un dia',r:60,k:'daily',v:1},
@@ -1249,7 +1254,7 @@ function onDuelMsg(ev,pl,id){const D=duel;if(!D)return;const o=D.peers.get(id);D
  if(ev==='st'){if(!o)return;o.tx=+pl.x||0;o.ty=+pl.y||0;o.face=pl.fa>0?1:-1;o.hp=Math.max(0,+pl.hp||0);o.fu=pl.fu;o.kid=pl.kid;o.nh=pl.nh;o.stn=pl.stn;o.dj=Array.isArray(pl.dj)?pl.dj:0;o.inv=pl.inv}
  else if(ev==='hit'){if(pl.to===MYID)applyHit(pl)}
  else if(ev==='fx'){if(!o)return;const k=pl.k;if(k==='atk')o.atk=14;else if(k==='tob')projs.push({k:'tob',x:+pl.x,y:+pl.y,f:-1,z:32,vx:(+pl.f||1)*5,vz:2.5,rot:0,life:140});else if(k==='molo')projs.push({k:'molo',x:+pl.x,y:+pl.y,f:-1,z:34,vx:(+pl.f||1)*4.4,vz:4,rot:0,life:200});
-  else if(k==='smoke')clouds.push({x:+pl.x,y:+pl.y,r:12,max:140,t:300,seed:Math.random()*100});else if(k==='fem')femT=90;else if(k==='kid')kidFx=40;else if(k==='warn')warns.push({x:+pl.x,y:+pl.y,t:45});else if(k==='sp')say(o.x,GT+o.y-80,String(pl.s||'').slice(0,30),'#ffcf9a',true);else if(k==='pil')pilars.push(makePilar(+pl.x||0,+pl.y||0,pl.f>0?1:-1,pl.h===3?3:2,0))}
+  else if(k==='smoke')clouds.push({x:+pl.x,y:+pl.y,r:12,max:140,t:300,seed:Math.random()*100});else if(k==='fem')femT=90;else if(k==='kid')kidFx=40;else if(k==='warn')warns.push({x:+pl.x,y:+pl.y,t:45});else if(k==='sp')say(o.x,GT+o.y-80,String(pl.s||'').slice(0,30),'#ffcf9a',true);else if(k==='fire')o.fireT=270;else if(k==='pil')pilars.push(makePilar(+pl.x||0,+pl.y||0,pl.f>0?1:-1,pl.h===3?3:2,0))}
  else if(ev==='ko'){if(o&&!o.dead){o.dead=1;burst(o.x,GT+o.y-30,'#ff5a5a',16,3);say(o.x,GT+o.y-70,o.name+' K.O.!','#ff9aef',true);checkBattleWin()}}
  else if(ev==='re'){D.re.add(id);if(pmode==='dres'&&o)$('psub').textContent=o.name+' vol la revenja!';if(D.host)maybeRematch()}}
 function maybeRematch(){const D=duel;if(!D||!D.host||!D.re.has(MYID))return;const present=[...lobby.peers.keys()];if(present.length<1)return;if(present.every(id=>D.re.has(id))){const order=[MYID,...present.slice(0,3)];net.send('start',{o:order});beginRoom(order)}}
@@ -1264,6 +1269,7 @@ function duelSpecial(){if(p.spCd>0)return;const n=nearestOpp();p.spCd=p.cdMax;co
  else if(ch.id==='reducte'){p.fury=300;tone(70,.6,'sawtooth',.08,-30);sayS('PASTILLA! GRRRR!')}
  else if(ch.id==='horteres'){for(const o of aliveOpps())sendHit(o,{d:0,st:'nohit',t:240});femT=90;net.send('fx',{k:'fem'});sayS('Juntes som més fortes!')}
  else if(ch.id==='queixal'){clouds.push({x:p.x,y:p.y,r:12,max:140,t:300,seed:Math.random()*100});net.send('fx',{k:'smoke',x:p.x,y:p.y});for(const o of aliveOpps())if(near(o,140,40))sendHit(o,{d:0,st:'stun',t:110});sayS('Bona vibra, tio...')}
+ else if(ch.id==='diables'){p.fire=270;net.send('fx',{k:'fire'});sayS('Visca el foc!')}
  else if(ch.id==='castell'){const h=Math.random()<.5?2:3;pilars.push(makePilar(p.x+p.face*28,p.y,p.face,h,1));net.send('fx',{k:'pil',x:Math.round(p.x+p.face*28),y:Math.round(p.y),f:p.face,h});sayS('Bugaderes! Xip xap!')}
  else if(ch.id==='sanfran'){if(n){warns.push({x:n.x,y:n.y,t:45,mine:1});net.send('fx',{k:'warn',x:n.x,y:n.y})}emb=60;sayS('Uniu-vos a la secta!')}}
 function updateDuel(){const D=duel;if(!D)return;frames++;lobbyTick();
@@ -1294,6 +1300,8 @@ function updateDuel(){const D=duel;if(!D)return;frames++;lobbyTick();
  for(const c of clouds){c.t--;if(c.r<c.max)c.r+=4;if(tick%3===0)parts.push({x:c.x+(Math.random()*2-1)*c.r,y:GT+c.y-10-Math.random()*60,vx:(Math.random()-.5)*.4,vy:-.4,t:40,c:'rgba(220,230,210,.5)',fl:1})}clouds=clouds.filter(c=>c.t>0);
  for(const w of warns){w.t--;if(w.t===0){bolts.push({x:w.x,y:w.y,t:30,host:1});sfx.bolt();shake=6;if(w.mine)for(const o of aliveOpps())if(Math.abs(o.x-w.x)<32&&Math.abs(o.y-w.y)<18)sendHit(o,{d:3,kb:0})}}warns=warns.filter(w=>w.t>0);
  if(dj){dj.life--;if(dj.talk>0)dj.talk--;const o=nearestOpp();if(o){const tx=o.x+(dj.x<o.x?-28:28);dj.face=o.x>dj.x?1:-1;const dx=tx-dj.x,dy=o.y-dj.y,m=Math.hypot(dx,dy);if(m>4){dj.x+=dx/m*2;dj.y+=dy/m*1.4;dj.walk+=.3}dj.cd--;if(dj.cd<=0&&Math.abs(o.x-dj.x)<38&&Math.abs(o.y-dj.y)<12&&fight){dj.cd=50;sendHit(o,{d:1,kb:dj.face*3});burst(o.x,GT+o.y-30,'#ffb36a',6)}}if(dj.life<=0)dj=null}
+ if(p.fire>0){p.fire--;fireSparks(p.x,sy(p));if(p.fire%15===0&&fight)for(const o of aliveOpps())if(Math.abs(o.x-p.x)<58&&Math.abs(o.y-p.y)<22)sendHit(o,{d:1,kb:(o.x>p.x?1:-1)*4})}
+ for(const o of opps())if(o.fireT>0){o.fireT--;fireSparks(o.x,GT+o.y)}
  if(pilars.length)pilarStep((q,reach)=>{if(!fight)return;for(const o of aliveOpps()){const d=(o.x-q.x)*q.f;if(d>-10&&d<reach&&Math.abs(o.y-q.y)<26)sendHit(o,{d:q.h,kb:q.f*6,st:'stun',t:70})}});
  if(emb>0)emb--;for(const b of bolts)b.t--;bolts=bolts.filter(b=>b.t>0);if(flash>0)flash--;if(femT>0)femT--;if(kidFx>0)kidFx--;
  for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=q.fl?-.004:.1;q.t--}parts=parts.filter(q=>q.t>0);
@@ -1350,14 +1358,14 @@ function pickTg(e){let best=null,bd=1e9;const C=[];if(!p.down)C.push(p);if(dj&&!
  for(const T of C){if(!sameF(T,e)&&C.length>1)continue;const d=Math.abs(T.x-e.x)+Math.abs(T.y-e.y)*1.5;if(d<bd){bd=d;best=T}}return best||p}
 function coopTick(){const C=coop;if(!C)return;const now=performance.now();
  lobbyTick();
- for(const o of C.peers.values()){o.x+=(o.tx-o.x)*.3;o.y+=(o.ty-o.y)*.3;if(Math.abs(o.tx-o.x)>.6)o.walk+=.3;if(o.atk>0)o.atk--;if(o.inv>0)o.inv--}
+ for(const o of C.peers.values()){if(o.fire)fireSparks(o.x,GT+o.y);o.x+=(o.tx-o.x)*.3;o.y+=(o.ty-o.y)*.3;if(Math.abs(o.tx-o.x)>.6)o.walk+=.3;if(o.atk>0)o.atk--;if(o.inv>0)o.inv--}
  if(p.down&&!p.dead){if(--p.downT<=0){p.dead=1;banner={s:'FORA DE COMBAT',s2:'Tornes a la propera ronda',t:180}}}
  // revive a downed mate: stand still next to them
  const idle=Math.hypot(jx+(keys.r-keys.l),jy+(keys.d-keys.u))<.2&&!p.down;let reviving=null;
  if(idle)for(const o of C.peers.values())if(o.down&&!o.dead&&Math.abs(o.x-p.x)<32&&Math.abs(o.y-p.y)<20){reviving=o;break}
  if(reviving){C.revT[reviving.id]=(C.revT[reviving.id]||0)+1;if(C.revT[reviving.id]>=120){C.revT={};net.send('rev',{to:reviving.id});reviving.down=0;say(p.x,sy(p)-80,'Amunt, '+reviving.name+'!','#7cf29a',true);score+=200;sfx.win()}}else C.revT={};
  C.reviving=reviving;
- if(!C.host){if(tick%10===0)net.send('st',{x:Math.round(p.x),y:Math.round(p.y),fa:p.face,hp:Math.max(0,p.hp),mx:p.max,a:p.atk>8?1:0,d:p.down?(p.dead?2:1):0,w:p.wi});
+ if(!C.host){if(tick%10===0)net.send('st',{x:Math.round(p.x),y:Math.round(p.y),fa:p.face,hp:Math.max(0,p.hp),mx:p.max,a:p.atk>8?1:0,d:p.down?(p.dead?2:1):0,w:p.wi,fi:p.fire>0?1:0});
   // forward stun-type effects we caused on enemies
   for(const e of enemies){if(e.dead||!e.id)continue;if((e.stun|0)>(e._s|0)+2||(e.kid&&!e._k)||(e.kidT|0)>(e._kt|0)+2||(e.noHit|0)>(e._n|0)+2){net.send('zm',{e:e.id,s:e.stun|0,k:e.kid?1:0,kt:e.kidT|0,n:e.noHit|0,hi:e.high?1:0});e._s=e.stun;e._k=e.kid;e._kt=e.kidT;e._n=e.noHit}}}
  else{
@@ -1384,7 +1392,7 @@ function coopGive(pl){const k=pl.k;
  else if(k==='perk')zApplyPerk(pl.id);
  else if(k==='item'){const ik=pl.ik;sfx.pick();if(ik==='tob')p.tob+=2;else if(ik==='food')p.hp=Math.min(p.max,p.hp+1);else if(ik==='beer'||ik==='zp'){p.pow=480;p.splash=95;sfx.beer();prog('beer',1)}else if(ik==='coin'){UP.coins+=(+pl.v||1);saveUP()}else if(ik==='pet'){p.pet+=3;p.owned.add(6)}}}
 function onCoopMsg(ev,pl,id){const C=coop;if(!C)return;const o=C.peers.get(id);if(o)o.last=performance.now();
- if(ev==='st'){if(!o)return;o.tx=+pl.x||0;o.ty=+pl.y||0;o.face=pl.fa>0?1:-1;o.hp=+pl.hp||0;o.max=+pl.mx||6;if(pl.a)o.atk=14;o.down=pl.d>0;o.dead=pl.d===2;o.wi=+pl.w||0}
+ if(ev==='st'){if(!o)return;o.tx=+pl.x||0;o.ty=+pl.y||0;o.face=pl.fa>0?1:-1;o.hp=+pl.hp||0;o.max=+pl.mx||6;if(pl.a)o.atk=14;o.down=pl.d>0;o.dead=pl.d===2;o.wi=+pl.w||0;o.fire=pl.fi?1:0}
  else if(ev==='snap'){if(!C.host&&id===C.hostId)applySnap(pl)}
  else if(ev==='hurt'){if(pl.to===MYID&&!p.down&&state==='play')hurtPlayer(Math.max(1,Math.min(3,+pl.d||1)),+pl.x||p.x)}
  else if(ev==='rev'){if(pl.to===MYID&&p.down&&!p.dead){p.down=0;p.hp=3;p.inv=120;say(p.x,sy(p)-80,'Gràcies'+(o?', '+o.name:'')+'!','#7cf29a',true);sfx.win()}else{const t=C.peers.get(pl.to);if(t)t.down=0}}
@@ -2166,7 +2174,7 @@ function drawMenus(){TQ=[];
 let clrBtns=null,shopVis=null,howVis=null,duelVis=null,modesVis=null,pauVis=null;
 let lastState=null;
 function render(){if(state==='lobby'){if(!lobby){state='title'}else if(panel.classList.contains('off')&&!pmode)showLobby()}if(ONLINE&&LOB.ok&&state!==LOB.lastSt){LOB.lastSt=state;lobTrack()}if(state!==lastState){if(state==='select'){const n=CHARS.length;const ok=CHARS.map((c,i)=>i).filter(i=>!charLocked(CHARS[i].id));const r=ok[(Math.random()*ok.length)|0];selI=r;selA=r}lastState=state}
- if(state==='select'&&!pmode&&panel.classList.contains('off')&&!lsGet('hortarush.i_sel',0)){lsSet('hortarush.i_sel',1);infoPop('TRIA LA TEVA ENTITAT',['Hi ha **8 entitats** del barri, i cadascuna té el seu **especial**: molotov, el porro, la pastilla, el pilar dels castellers…','**Llisca** o toca les fletxes **◀ ▶** per veure-les totes, i toca **SELECCIONA** quan trobis la teva.','Cada partida suma punts per a la teva entitat al rànquing!'],['arraner','castell','xango','queixal','horteres'].map(id=>()=>{ctx.translate(0,6);ctx.scale(.85,.85);human(SKIN[id],0,.45,null,false)}),null,'A TRIAR!')}
+ if(state==='select'&&!pmode&&panel.classList.contains('off')&&!lsGet('hortarush.i_sel',0)){lsSet('hortarush.i_sel',1);infoPop('TRIA LA TEVA ENTITAT',['Hi ha **9 entitats** del barri, i cadascuna té el seu **especial**: molotov, el porro, la pastilla, el pilar dels castellers, el foc dels diables…','**Llisca** o toca les fletxes **◀ ▶** per veure-les totes, i toca **SELECCIONA** quan trobis la teva.','Cada partida suma punts per a la teva entitat al rànquing!'],['arraner','castell','xango','queixal','horteres'].map(id=>()=>{ctx.translate(0,6);ctx.scale(.85,.85);human(SKIN[id],0,.45,null,false)}),null,'A TRIAR!')}
 {const v=state==='play';if(v!==pauVis){pauVis=v;$('pauB').classList.toggle('off',!v)}}{const ov=state==='title'&&panel.classList.contains('off')&&ONLINE&&LOB.ok;$('onB').classList.toggle('off',!ov)}{const mv=state==='title'&&panel.classList.contains('off');if(mv!==modesVis){modesVis=mv;$('menu').classList.toggle('off',!mv);if(mv){chBadge();rkEl.classList.remove('off')}}}{const hv=state==='select'&&panel.classList.contains('off');if(hv!==howVis){howVis=hv;$('backB').classList.toggle('off',!hv)}}TQ=[];renderScene();present()}
 function renderScene(){if(state==='duel'){const k=1/PIX;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,off.width,off.height);ctx.setTransform(k,0,0,k,0,0);drawDuelScene();return}
 const sv=state==='select'&&panel.classList.contains('off');if(sv!==shopVis){shopVis=sv;$('shopB').classList.toggle('off',!sv)}
