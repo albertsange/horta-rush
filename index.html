@@ -66,6 +66,10 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #pme{margin:0 0 8px;font-size:9px;color:#ffd23f}
 .lnk{display:block;margin:10px auto 0;background:none;border:0;color:#9a96c0;text-decoration:underline;font:9px 'Press Start 2P',monospace;min-height:44px;cursor:pointer}
 #plist .md{font-size:16px}
+#onB{position:absolute;left:50%;transform:translateX(-50%);top:calc(36px + env(safe-area-inset-top));z-index:3;background:#173a24;color:#9ff5b8;font:400 8px 'Press Start 2P',monospace;padding:8px 12px;min-height:30px;cursor:pointer}
+#ponl .ou{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:2px solid #2a2450}#ponl .ou .nm{flex:1;min-width:0;font-size:10px}#ponl .ou .nm small{display:block;color:#9a96c0;font-size:7px;margin-top:4px}
+#ponl .ou button{min-height:40px;padding:0 8px;font-size:7px;color:#fff;cursor:pointer}#ponl .dot{width:8px;height:8px;background:#2fa84f;flex:none}#ponl .dot.busy{background:#ffd23f}
+#ponl .qm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}#ponl .qm button{min-height:56px;font-size:8px;color:#fff;cursor:pointer;line-height:1.6}
 #pinfo .ib{display:flex;justify-content:center;gap:10px;margin:6px 0 14px;flex-wrap:wrap}#pinfo .ib canvas{width:44px;height:44px;image-rendering:pixelated;background:#262046;border:2px solid #3a3266}
 #pinfo p{font-size:10px;line-height:1.8;margin:0 0 10px;color:#e8e6f8}#pinfo p b{color:#ffd23f;font-weight:400}
 #pdiff{margin:4px 0 12px}#pdiff p{margin:0 0 8px;color:#c9a0ff}#pdiff .dr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -127,6 +131,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 <body>
 <div id="wrap">
 <canvas id="c"></canvas>
+<button id="onB" class="px off">🟢 <span id="onN">0</span> en línia</button>
 <div id="ctl" class="off">
 <div id="joy"><div id="knob"></div></div>
 <button id="mu" aria-label="Música">🔊</button>
@@ -166,6 +171,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 <div id="pch" class="off"></div>
 <div id="phelp" class="off"></div>
 <div id="pinfo" class="off"></div>
+<div id="ponl" class="off"></div>
 <div id="popt" class="off"></div>
 <div id="ppau" class="off"></div>
 <button class="pb" id="pclose">Tornar a jugar</button>
@@ -1073,8 +1079,8 @@ async function renderList(){renderFilt();
  else pm.textContent=myName?'Encara no surts en aquesta llista. A jugar!':'';
  $('pnote').textContent=res.online?(t==='z'?'Setge: rondes de canis i barricades. Es compta la millor partida de cadascú.':t==='s'?'Nit eterna: onades infinites a les Cotxeres. Es compta la millor partida de cadascú.':'Rànquing en línia: el veuen tots els que juguen. Es compta la millor partida de cadascú.'):res.err?'No s’ha pogut connectar amb el rànquing en línia. Es mostren les partides d’aquest dispositiu.':'Rànquing d’aquest dispositiu.';
 }
-function showPanel(mode){pmode=mode;panel.classList.remove('off');$('pshop').classList.toggle('off',mode!=='shop');$('pch').classList.toggle('off',mode!=='ch');$('phelp').classList.toggle('off',mode!=='help');$('pinfo').classList.toggle('off',mode!=='info');$('popt').classList.toggle('off',mode!=='opt');$('ppau').classList.toggle('off',mode!=='pause');const dm=mode==='duel'||mode==='qr'||mode==='dres';$('pduel').classList.toggle('off',!dm);
- $('pform').classList.toggle('off',mode!=='name');$('pdiff').classList.toggle('off',!(mode==='name'&&nameNext&&['run','surv','setge','chost'].includes(selMode)));$('pboard').classList.toggle('off',mode==='name'||mode==='shop'||mode==='ch'||mode==='opt'||mode==='pause'||mode==='help'||mode==='info'||dm);$('pbig').classList.toggle('off',mode!=='end');
+function showPanel(mode){pmode=mode;panel.classList.remove('off');$('pshop').classList.toggle('off',mode!=='shop');$('pch').classList.toggle('off',mode!=='ch');$('phelp').classList.toggle('off',mode!=='help');$('pinfo').classList.toggle('off',mode!=='info');$('ponl').classList.toggle('off',mode!=='online');$('popt').classList.toggle('off',mode!=='opt');$('ppau').classList.toggle('off',mode!=='pause');const dm=mode==='duel'||mode==='qr'||mode==='dres';$('pduel').classList.toggle('off',!dm);
+ $('pform').classList.toggle('off',mode!=='name');$('pdiff').classList.toggle('off',!(mode==='name'&&nameNext&&['run','surv','setge','chost'].includes(selMode)));$('pboard').classList.toggle('off',mode==='name'||mode==='shop'||mode==='ch'||mode==='opt'||mode==='pause'||mode==='help'||mode==='info'||mode==='online'||dm);$('pbig').classList.toggle('off',mode!=='end');
  $('pclose').classList.toggle('off',mode==='name');$('pren').classList.toggle('off',mode!=='board');}
 const CCOST=[60,150,320],WCOST=[50,140];
 function shopChar(){if(state==='select'){const n=CHARS.length;return CHARS[((Math.round(selI)%n)+n)%n]}return ch}
@@ -1129,7 +1135,7 @@ $('psave').addEventListener('click',()=>{const name=$('pname').value.trim().repl
  if(n){panel.classList.add('off');pmode=null;n()}else openBoard()});
 $('pname').addEventListener('keydown',e=>{if(e.key==='Enter')$('psave').click()});
 $('pren').addEventListener('click',()=>openName(null));
-$('pclose').addEventListener('click',()=>{try{document.activeElement.blur()}catch(e){}const m=pmode;panel.classList.add('off');pmode=null;if(m==='info'){const f=infoDone;infoDone=null;if(f)f();rkEl.classList.toggle('off',state!=='title');return}if(m==='duel'||m==='qr'||m==='dres'){leaveDuel();return}if(m==='shop'){rkEl.classList.toggle('off',state!=='title');return}if(m==='end'){if(SURV||SETGE){SURV=0;SETGE=0;selMode='run';state='title'}else state='select';endT=0}if(m==='pause'){resumeGame();return}if(m==='opt'&&paused){openPause();return}if(m==='ch'||m==='opt'||m==='help'){rkEl.classList.toggle('off',state!=='title');return}rkEl.classList.toggle('off',state!=='title');if(state==='title')updateRk()});
+$('pclose').addEventListener('click',()=>{try{document.activeElement.blur()}catch(e){}const m=pmode;panel.classList.add('off');pmode=null;if(m==='info'){const f=infoDone;infoDone=null;if(f)f();rkEl.classList.toggle('off',state!=='title');return}if(m==='duel'||m==='qr'||m==='dres'){leaveDuel();return}if(m==='shop'){rkEl.classList.toggle('off',state!=='title');return}if(m==='end'){if(SURV||SETGE){SURV=0;SETGE=0;selMode='run';state='title'}else state='select';endT=0}if(m==='pause'){resumeGame();return}if(m==='opt'&&paused){openPause();return}if(m==='online'){onlOpen=0;rkEl.classList.toggle('off',state!=='title');return}if(m==='ch'||m==='opt'||m==='help'){rkEl.classList.toggle('off',state!=='title');return}rkEl.classList.toggle('off',state!=='title');if(state==='title')updateRk()});
 rkEl.addEventListener('click',e=>{e.stopPropagation();openBoard()});
 panel.addEventListener('pointerdown',e=>e.stopPropagation());
 updateRk();
@@ -1160,6 +1166,8 @@ function openDuelMenu(kind){kind=kind||'duel';roomKind=kind;showPanel('duel');$(
  if(kind==='coop')big('JUGAR SOL','#8a5a2a','#fff',()=>{selMode='setge';panel.classList.add('off');pmode=null;state=lsGet('hortarush.tuto',0)?'select':'tuto';tutoP=0;tutoNext='select'});
  if(!ONLINE){$('psub').textContent=(kind==='coop'?'Pots jugar sol aquí. ':'')+'El mode en línia només funciona des de la web del joc (hortarush.github.io).';return}
  $('psub').textContent=kind==='coop'?'Fins a 4 col·legues defensant les Cotxeres junts. Crea una sala i ensenya el QR, o entra amb un codi.':'Tots contra tots, fins a 4 jugadors. Crea una sala i ensenya el QR, o entra amb un codi.';
+ big('⚡ PARTIDA RÀPIDA','#2fa84f','#fff',()=>quickMatch(kind));
+ big('👥 JUGADORS EN LÍNIA ('+onlineOthers().length+')','#2a6fb0','#fff',()=>openOnline(kind));
  big('CREAR SALA (QR)','#ff4fd8','#1a0012',()=>{selMode=kind==='coop'?'chost':'host';panel.classList.add('off');pmode=null;state='select';rkEl.classList.add('off')});
  const lab=document.createElement('p');lab.textContent='O entra amb un codi:';lab.style.margin='16px 0 6px';b.appendChild(lab);
  const inp=document.createElement('input');inp.maxLength=5;inp.placeholder='codi';inp.autocapitalize='off';b.appendChild(inp);
@@ -1181,7 +1189,8 @@ function showLobby(){const L=lobby;showPanel('qr');$('ptitle').textContent=kindN
   loadQR(e=>{if(e||!window.qrcode){img.alt='No s’ha pogut generar el QR: fes servir l’enllaç';return}const q=qrcode(0,'M');q.addData(url);q.make();img.src=q.createDataURL(6,2)})}
  const list=document.createElement('div');list.style.margin='12px 0';b.appendChild(list);
  let go=null;if(L.host){go=document.createElement('button');go.className='big';go.style.background='#2fa84f';go.style.color='#fff';go.addEventListener('click',()=>{if(L.peers.size<1)return;hostStart()});b.appendChild(go)}
- lobbyEls={list,go};refreshLobby()}
+ if(L.host&&ONLINE){const ib=document.createElement('button');ib.className='big';ib.style.background='#2a6fb0';ib.style.color='#fff';ib.textContent='👥 CONVIDA JUGADORS EN LÍNIA';ib.addEventListener('click',()=>openOnline(L.kind,true));b.appendChild(ib)}
+ lobbyEls={list,go};refreshLobby();lobTrack();if(L.host&&pendInv){const pi=pendInv;pendInv=null;lobSend('inv',{to:pi,r:L.room,k:L.kind,n:myName||'Anònim'});toastMsg('INVITACIÓ ENVIADA','Esperant que accepti…','#9fd8ff')}}
 function refreshLobby(){if(!lobby||!lobbyEls||pmode!=='qr')return;const {list,go}=lobbyEls;list.textContent='';
  const row=(t,c)=>{const d=document.createElement('div');d.style.cssText='padding:8px 0;border-bottom:2px solid #2a2450;color:'+c;d.textContent=t;list.appendChild(d)};
  const me=CHARS.find(c=>c.id===ch.id);row('👤 '+(myName||'Tu')+' · '+me.n+(lobby.host?' (amfitrió)':''),SLOTC[0]);
@@ -1375,6 +1384,54 @@ function onCoopMsg(ev,pl,id){const C=coop;if(!C)return;const o=C.peers.get(id);i
 $('duelB').addEventListener('click',e=>{e.stopPropagation();unlockAudio();if(!lsGet('hortarush.tuto_b',0))showTuto(BTUTO,()=>{lsSet('hortarush.tuto_b',1);state='title';openDuelMenu('duel')});else openDuelMenu('duel')});
 function checkDuelHash(){const mh=/^#(duel|coop)-([a-z0-9]{4,8})$/.exec(location.hash);if(mh&&(state==='title'||state==='select'||state==='tuto')){roomKind=mh[1];duelRoom=mh[2];selMode=mh[1]==='coop'?'cguest':'guest';state='select';try{rkEl.classList.add('off')}catch(e){}}}
 checkDuelHash();addEventListener('hashchange',checkDuelHash);
+
+/* ===================== online players & matchmaking (Realtime presence) ===================== */
+const LOB={ws:null,ok:0,users:new Map(),ref:1,lastSt:null,lastTrack:0};let pendInv=null,onlOpen=0,onlKind='duel',onlInRoom=false;
+function lobSend(ev,pl){const w=LOB.ws;if(w&&w.readyState===1&&LOB.ok)w.send(JSON.stringify({topic:'realtime:hr-lobby',event:'broadcast',payload:{type:'broadcast',event:ev,payload:{...pl,i:MYID}},ref:String(++LOB.ref)}))}
+function lobMeta(){const L=lobby;let st=state==='play'?(SETGE?'setge':'play'):state==='duel'?'duel':state==='lobby'?'room':'menu';
+ const m={n:(myName||'Anònim').slice(0,16),c:(ch&&ch.id)||'arraner',s:st,t:Date.now()};
+ if(L&&L.phase==='lobby'){m.r=L.room;m.k=L.kind;m.h=L.host?1:0;m.p=L.peers.size+1}return m}
+function lobTrack(){const w=LOB.ws;if(!w||w.readyState!==1||!LOB.ok)return;LOB.lastTrack=Date.now();w.send(JSON.stringify({topic:'realtime:hr-lobby',event:'presence',payload:{type:'presence',event:'track',payload:lobMeta()},ref:String(++LOB.ref)}))}
+function lobApply(map,add){for(const k in map){const ms=(map[k]&&map[k].metas)||[];if(add){const m=ms[ms.length-1];if(m)LOB.users.set(k,m)}else{LOB.users.delete(k)}}}
+function lobbyConnect(){if(!ONLINE||LOB.ws)return;let ws;try{ws=new WebSocket(SB_URL.replace(/^https:/,'wss:').replace(/\/$/,'')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SB_KEY)+'&vsn=1.0.0')}catch(e){return}LOB.ws=ws;
+ ws.onopen=()=>{ws.send(JSON.stringify({topic:'realtime:hr-lobby',event:'phx_join',payload:{config:{broadcast:{self:false,ack:false},presence:{key:MYID},private:false}},ref:'1',join_ref:'1'}));LOB.hb=setInterval(()=>{if(ws.readyState===1){ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++LOB.ref)}));if(Date.now()-LOB.lastTrack>60000)lobTrack()}},25000)};
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
+  if(m.event==='phx_reply'&&m.ref==='1'){if(m.payload&&m.payload.status==='ok'){LOB.ok=1;lobTrack()}}
+  else if(m.event==='presence_state'){LOB.users.clear();lobApply(m.payload||{},true);onlRefresh()}
+  else if(m.event==='presence_diff'){const d=m.payload||{};lobApply(d.leaves||{},false);lobApply(d.joins||{},true);onlRefresh()}
+  else if(m.event==='broadcast'&&m.payload){try{onLobMsg(m.payload.event,m.payload.payload||{})}catch(err){logErr(err,'lobby')}}};
+ ws.onclose=()=>{clearInterval(LOB.hb);LOB.ws=null;LOB.ok=0;LOB.users.clear();setTimeout(lobbyConnect,5000)};ws.onerror=()=>{}}
+function onlineOthers(){return [...LOB.users.entries()].filter(([k])=>k!==MYID).map(([k,m])=>({id:k,...m}))}
+function onlineCount(){return Math.max(LOB.ok?1:0,LOB.users.size)}
+function stTxt(u){return u.s==='room'?(u.k==='coop'?'🪵 Sala de Setge ':'⚔️ Sala de Batalla ')+(u.p||1)+'/4':u.s==='play'?'Jugant la Història':u.s==='setge'?'Jugant al Setge':u.s==='duel'?'En una batalla':'Al menú'}
+function onlRefresh(){const n=$('onN');if(n)n.textContent=onlineCount();if(onlOpen&&pmode==='online')renderOnline()}
+function openOnline(kind,inRoom){onlKind=kind||'duel';onlInRoom=!!inRoom;onlOpen=1;showPanel('online');$('pclose').textContent=inRoom?'Tornar a la sala':'Tancar';renderOnline()}
+function renderOnline(){const b=$('ponl');b.textContent='';const us=onlineOthers();$('ptitle').textContent='🟢 En línia ara: '+onlineCount();
+ $('psub').textContent=us.length?'Convida algú o entra a una sala oberta:':'Ara mateix no hi ha ningú més connectat. Comparteix l’enllaç amb els col·legues!';
+ if(!onlInRoom){const q=document.createElement('div');q.className='qm';for(const [k,t,bg] of [['duel','⚡ BATALLA RÀPIDA','#b0368f'],['coop','⚡ SETGE RÀPID','#8a5a2a']]){const x=document.createElement('button');x.className='px';x.style.background=bg;x.textContent=t;x.addEventListener('click',()=>quickMatch(k));q.appendChild(x)}b.appendChild(q)}
+ us.sort((a,c)=>(c.s==='room')-(a.s==='room')||(a.s==='menu'?0:1)-(c.s==='menu'?0:1));
+ for(const u of us){const r=document.createElement('div');r.className='ou';const d=document.createElement('i');d.className='dot'+(u.s==='menu'||u.s==='room'?'':' busy');const nm=document.createElement('div');nm.className='nm';nm.textContent=u.n||'Anònim';const sm=document.createElement('small');const cc=CHARS.find(c=>c.id===u.c);sm.textContent=(cc?cc.n+' · ':'')+stTxt(u);nm.appendChild(sm);r.append(d,nm);
+  const btn=(t,bg,fn)=>{const x=document.createElement('button');x.className='px';x.style.background=bg;x.textContent=t;x.addEventListener('click',fn);r.appendChild(x)};
+  if(onlInRoom){if(u.s!=='room')btn('CONVIDA','#2fa84f',()=>{lobSend('inv',{to:u.id,r:lobby.room,k:lobby.kind,n:myName||'Anònim'});toastMsg('INVITACIÓ ENVIADA',(u.n||'')+' · esperant resposta','#9fd8ff')})}
+  else if(u.s==='room'&&u.r&&(u.p|0)<4)btn('ENTRA','#2fa84f',()=>joinRoom(u.k,u.r));
+  else if(u.s==='menu'){btn('⚔️ REPTA','#b0368f',()=>inviteNew('duel',u.id));btn('🪵 SETGE','#8a5a2a',()=>inviteNew('coop',u.id))}
+  b.appendChild(r)}}
+function goSelect(){panel.classList.add('off');pmode=null;onlOpen=0;state='select';rkEl.classList.add('off')}
+function inviteNew(kind,to){pendInv=to;roomKind=kind;selMode=kind==='coop'?'chost':'host';goSelect()}
+function joinRoom(kind,room){roomKind=kind;duelRoom=room;selMode=kind==='coop'?'cguest':'guest';goSelect()}
+function quickMatch(kind){const open=onlineOthers().filter(u=>u.s==='room'&&u.k===kind&&u.r&&(u.p|0)<4&&u.h);open.sort((a,c)=>(c.p|0)-(a.p|0));
+ if(open.length){toastMsg('SALA TROBADA!','Entres a la sala de '+(open[0].n||''),'#7cf29a');joinRoom(kind,open[0].r)}
+ else{toastMsg('CAP SALA OBERTA','En crees una i et trobaran els altres','#9fd8ff');roomKind=kind;selMode=kind==='coop'?'chost':'host';goSelect()}}
+function onLobMsg(ev,pl){if(pl.to!==MYID)return;
+ if(ev==='inv'){const k=pl.k==='coop'?'coop':'duel',room=String(pl.r||'').replace(/[^a-z0-9]/g,'').slice(0,8),who=String(pl.n||'Algú').slice(0,16);if(!room)return;
+  if(state==='duel'||state==='lobby'||coop){lobSend('inv_no',{to:pl.i,n:myName||'',why:'ocupat'});return}
+  if(state==='play'&&!paused)pauseGame();
+  tone(880,.1,'square',.05);setTimeout(()=>tone(1175,.15,'square',.05),120);buzz([60,40,60]);
+  infoPop(k==='coop'?'🪵 INVITACIÓ AL SETGE':'⚔️ T’HAN REPTAT!',['**'+who+'** et convida '+(k==='coop'?'a defensar les Cotxeres en equip.':'a una batalla en línia.'),'Si acceptes, tries la teva entitat i entres a la sala.'+(state==='play'?' La partida que estàs jugant es desarà.':'')],[],()=>{lobSend('inv_no',{to:pl.i,n:myName||''})},'NO, ARA NO');
+  const acc=document.createElement('button');acc.className='px';acc.style.cssText='display:block;width:100%;min-height:58px;margin:8px 0 0;background:#2fa84f;color:#fff;font:400 13px "Press Start 2P",monospace;cursor:pointer';acc.textContent='ACCEPTA!';acc.addEventListener('click',()=>{infoDone=null;if(state==='play'){quitRun()}joinRoom(k,room)});$('pinfo').appendChild(acc)}
+ else if(ev==='inv_no'){toastMsg('NO POT ARA',String(pl.n||'')+(pl.why?' està ocupat':' ha dit que ara no'),'#ff9a9a')}}
+$('onB').addEventListener('click',e=>{e.stopPropagation();unlockAudio();openOnline('duel')});
+lobbyConnect();
 if(DEV)window.__mp=()=>({state,score,zR,zCash,hp:p&&p.hp,down:p&&p.down,dead:p&&p.dead,x:p&&Math.round(p.x),peers:lobby?lobby.peers.size:-1,opps:duel?opps().map(o=>[o.name,o.hp,o.dead?1:0]):null,res:duel&&duel.res,coop:coop?[...coop.peers.values()].map(o=>[o.name,Math.round(o.x),o.hp,o.down?1:0]):null,en:enemies.filter(e=>!e.dead).length,owned:p&&p.owned?[...p.owned]:null,kills});
 async function renderDuels(){const ul=$('plist');ul.textContent='';let rows=null,online=false;
  if(SB_URL&&SB_KEY){try{rows=[];for(let pg=0;pg<20;pg++){const r=await tfetch(SB_URL.replace(/\/$/,'')+'/rest/v1/duels?select=winner,loser&order=id.asc&limit=1000&offset='+(pg*1000),{headers:hdr()});if(!r.ok)throw 0;const j=await r.json();rows.push(...j);if(j.length<1000)break}online=true}catch(e){rows=null}}
@@ -2087,9 +2144,9 @@ function drawMenus(){TQ=[];
 }
 let clrBtns=null,shopVis=null,howVis=null,duelVis=null,modesVis=null,pauVis=null;
 let lastState=null;
-function render(){if(state!==lastState){if(state==='select'){const n=CHARS.length;const ok=CHARS.map((c,i)=>i).filter(i=>!charLocked(CHARS[i].id));const r=ok[(Math.random()*ok.length)|0];selI=r;selA=r}lastState=state}
+function render(){if(ONLINE&&LOB.ok&&state!==LOB.lastSt){LOB.lastSt=state;lobTrack()}if(state!==lastState){if(state==='select'){const n=CHARS.length;const ok=CHARS.map((c,i)=>i).filter(i=>!charLocked(CHARS[i].id));const r=ok[(Math.random()*ok.length)|0];selI=r;selA=r}lastState=state}
  if(state==='select'&&!pmode&&panel.classList.contains('off')&&!lsGet('hortarush.i_sel',0)){lsSet('hortarush.i_sel',1);infoPop('TRIA LA TEVA ENTITAT',['Hi ha **7 entitats** del barri, i cadascuna té el seu **especial**: molotov, el De Juan, el porro, la pastilla…','**Llisca** o toca les fletxes **◀ ▶** per veure-les totes, i toca **SELECCIONA** quan trobis la teva.','Cada partida suma punts per a la teva entitat al rànquing!'],['arraner','xango','queixal','horteres','sanfran'].map(id=>()=>{ctx.translate(0,6);ctx.scale(.85,.85);human(SKIN[id],0,.45,null,false)}),null,'A TRIAR!')}
-{const v=state==='play';if(v!==pauVis){pauVis=v;$('pauB').classList.toggle('off',!v)}}{const mv=state==='title'&&panel.classList.contains('off');if(mv!==modesVis){modesVis=mv;$('menu').classList.toggle('off',!mv);if(mv){chBadge();rkEl.classList.remove('off')}}}{const hv=state==='select'&&panel.classList.contains('off');if(hv!==howVis){howVis=hv;$('backB').classList.toggle('off',!hv)}}TQ=[];renderScene();present()}
+{const v=state==='play';if(v!==pauVis){pauVis=v;$('pauB').classList.toggle('off',!v)}}{const ov=state==='title'&&panel.classList.contains('off')&&ONLINE&&LOB.ok;$('onB').classList.toggle('off',!ov)}{const mv=state==='title'&&panel.classList.contains('off');if(mv!==modesVis){modesVis=mv;$('menu').classList.toggle('off',!mv);if(mv){chBadge();rkEl.classList.remove('off')}}}{const hv=state==='select'&&panel.classList.contains('off');if(hv!==howVis){howVis=hv;$('backB').classList.toggle('off',!hv)}}TQ=[];renderScene();present()}
 function renderScene(){if(state==='duel'){const k=1/PIX;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,off.width,off.height);ctx.setTransform(k,0,0,k,0,0);drawDuelScene();return}
 const sv=state==='select'&&panel.classList.contains('off');if(sv!==shopVis){shopVis=sv;$('shopB').classList.toggle('off',!sv)}
  const k=1/PIX;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,off.width,off.height);ctx.setTransform(k,0,0,k,0,0);
