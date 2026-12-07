@@ -330,15 +330,15 @@ const ET={
  R:{hp:14,spd:1.25,sc:1.9,pts:900,beh:'scoot',boss:'Rei del Patinet'},K:{hp:24,spd:1.2,sc:1.9,pts:1500,beh:'melee',thr:1,boss:'Rei Cani'},
  C:{hp:20,spd:1.2,sc:2,pts:1100,beh:'melee',boss:'El Madridista',skin:'M'},Q:{hp:19,spd:1,sc:1.9,pts:1100,beh:'jbl',boss:'Rei del Reggaeton',skin:'D'},G:{hp:30,spd:1.25,sc:2,pts:2000,beh:'melee',thr:1,boss:'El Capo de Sant Genís',skin:'K'}};
 const CHARS=[
- {id:'arraner',n:'Arraners',perk:'Lluitador de carrer vestit de negre. Cada cop fa +1 de mal.',sp:'Còctel Molotov',btn:'MOLOTOV',hp:6,spd:2.3,dmgB:1,rangeB:0,cd:420},
- {id:'roser',n:'Roser Vallhonesta',perk:'L’alcaldessa del barri. Més dura del que sembla.',sp:'Crida el De Juan',btn:'DE JUAN',hp:7,spd:2.1,dmgB:0,rangeB:0,cd:480},
- {id:'xango',n:'Xangó',perk:'Monitor d’esplai. Té mà amb la canalla i arriba lluny.',sp:'Converteix els canis en nens',btn:'ESPLAI',hp:6,spd:2.3,dmgB:0,rangeB:6,cd:540},
- {id:'reducte',n:'Reducte',perk:'Va amunt i avall en vespa: és el més ràpid.',sp:'Pastilla: entra en fúria',btn:'FÚRIA',hp:6,spd:2.7,dmgB:0,rangeB:0,cd:600},
- {id:'horteres',n:'Horteres',perk:'Organitzades i fortes: +1 de mal als caps finals.',sp:'Punt lila: aturen les agressions i els canis no poden pegar',btn:'LILA',hp:6,spd:2.3,dmgB:0,rangeB:0,cd:540},
- {id:'queixal',n:'Queixal',perk:'Perroflauta zen: a vegades els cops ni li arriben.',sp:'Fumar-se un porro',btn:'PORRO',hp:6,spd:2.2,dmgB:0,rangeB:0,cd:540},
- {id:'sanfran',n:'Sanfran',perk:'Escolta. Sempre a punt: recupera vida amb el temps.',sp:'Ritual sectari de Baden-Powell',btn:'SECTA',hp:6,spd:2.3,dmgB:0,rangeB:2,cd:480},
- {id:'castell',n:'Colla Castellera',perk:'Bugaderes! Xip xap! Té un cor més que els altres.',sp:'Fan un pilar i cauen sobre els canis',btn:'PILAR',hp:7,spd:2.1,dmgB:0,rangeB:0,cd:540},
- {id:'diables',n:'Diables',perk:'Viuen entre espurnes: el foc del correfoc no els fa mal.',sp:'Ball de foc: un cercle d’espurnes que crema els canis',btn:'FOC',hp:6,spd:2.3,dmgB:0,rangeB:0,cd:540}];
+ {id:'arraner',n:'Arraners',perk:'Lluitador de carrer vestit de negre. Cada cop fa +1 de mal.',sp:'Còctel Molotov',btn:'MOLOTOV',hp:5,spd:2.3,dmgB:1,rangeB:0,cd:480},
+ {id:'roser',n:'Roser Vallhonesta',perk:'L’alcaldessa del barri. Més dura del que sembla.',sp:'Crida el De Juan',btn:'DE JUAN',hp:6,spd:2.2,dmgB:0,rangeB:0,cd:480},
+ {id:'xango',n:'Xangó',perk:'Monitor d’esplai. Té mà amb la canalla i arriba lluny.',sp:'Converteix els canis en nens',btn:'ESPLAI',hp:6,spd:2.3,dmgB:0,rangeB:6,cd:600},
+ {id:'reducte',n:'Reducte',perk:'Va amunt i avall en vespa: és el més ràpid.',sp:'Pastilla: entra en fúria',btn:'FÚRIA',hp:5,spd:2.7,dmgB:0,rangeB:0,cd:600},
+ {id:'horteres',n:'Horteres',perk:'Organitzades i fortes: +1 de mal als caps finals.',sp:'Punt lila: aturen les agressions i els canis no poden pegar',btn:'LILA',hp:6,spd:2.3,dmgB:0,rangeB:0,cd:660},
+ {id:'queixal',n:'Queixal',perk:'Perroflauta zen: a vegades els cops ni li arriben.',sp:'Fumar-se un porro',btn:'PORRO',hp:6,spd:2.1,dmgB:0,rangeB:0,cd:600},
+ {id:'sanfran',n:'Sanfran',perk:'Escolta. Sempre a punt: recupera vida amb el temps.',sp:'Ritual sectari de Baden-Powell',btn:'SECTA',hp:6,spd:2.2,dmgB:0,rangeB:2,cd:540},
+ {id:'castell',n:'Colla Castellera',perk:'Bugaderes! Xip xap! Té un cor més que els altres.',sp:'Fan un pilar i cauen sobre els canis',btn:'PILAR',hp:7,spd:2.0,dmgB:0,rangeB:0,cd:480},
+ {id:'diables',n:'Diables',perk:'Viuen entre espurnes: el foc del correfoc no els fa mal.',sp:'Ball de foc: un cercle d’espurnes que crema els canis',btn:'FOC',hp:6,spd:2.3,dmgB:0,rangeB:0,cd:600}];
 const PB=40;
 const LEVELS=[
  {n:'El pis de festes',th:'flat',len:1300,waves:[[220,'b'],[560,'bb'],[860,'bbs',1],[1150,'pb',1]],ev:[],plats:[],lad:[],gates:[{x:1080}],btns:[{x:960,y:24,f:-1,g:0}],keys:[]},
@@ -451,7 +451,7 @@ function addScore(n,x,y){if(n>0&&state!=='duel')n=Math.round(n*DD().sc);score=Ma
  if(best&&runFrames-lastPassT>240&&(!banner||banner.t<40)){lastPassT=runFrames;banner={s:'HAS SUPERAT',s2:best.name+' ('+best.score.toLocaleString('ca')+')',t:110};sfx.pick()}if(x!=null)say(x,y,(n>0?'+':'')+n,n>0?'#ffd23f':'#ff6a6a')}
 
 function hurtPlayer(d,sx){
- if(p.inv>0||p.pow>0||p.cl||p.down||state!=='play')return;if(ch.id==='queixal'&&Math.random()<.25){p.inv=30;say(p.x,sy(p)-70,'Ni m’he enterat','#b9e07a');return}{const D=DD();d+=D.dmg+(!SETGE&&!SURV&&lvl>=D.dmgLv?1:0)}p.hp-=d;p.inv=DD().inv;buzz(45);p.combo=0;p.comboT=0;p.hitLv=1;p.kb=(p.x<sx?-1:1)*4;shake=6;sfx.hurt();burst(p.x,sy(p)-30,'#ff5a5a',10);
+ if(p.inv>0||p.pow>0||p.cl||p.down||state!=='play')return;if(ch.id==='queixal'&&Math.random()<.15){p.inv=30;say(p.x,sy(p)-70,'Ni m’he enterat','#b9e07a');return}{const D=DD();d+=D.dmg+(!SETGE&&!SURV&&lvl>=D.dmgLv?1:0)}p.hp-=d;p.inv=DD().inv;buzz(45);p.combo=0;p.comboT=0;p.hitLv=1;p.kb=(p.x<sx?-1:1)*4;shake=6;sfx.hurt();burst(p.x,sy(p)-30,'#ff5a5a',10);
  if(p.hp<=0){p.hp=0;if(coop)coopDown();else endGame(false)}
 }
 function hurtDJ(d,sx){if(!dj||dj.dead)return;dj.hp-=d;dj.hurt=10;dj.kx=(dj.x<sx?-1:1)*3;sfx.hit();burst(dj.x,sy(dj)-30,'#ffb36a',6);
@@ -497,23 +497,23 @@ function drawPilar(q){const X=q.x,Y=GT+q.y;const fall=q.t>q.fallAt?Math.min(1,(q
  ctx.restore();ctx.globalAlpha=1}
 function special(){
  if(p.spCd>0)return;prog('special',1);
- if(ch.id==='diables'){p.fire=270;p.spCd=p.cdMax;say(p.x,sy(p)-80,['Visca el foc!','Foc, foc, foc!','Que cremi!'][(Math.random()*3)|0],'#ff8a2a',true);tone(110,.8,'sawtooth',.05,60);[523,659,523,784].forEach((f,i)=>setTimeout(()=>tone(f,.1,'square',.04),i*90));return}
+ if(ch.id==='diables'){p.fire=240;p.spCd=p.cdMax;say(p.x,sy(p)-80,['Visca el foc!','Foc, foc, foc!','Que cremi!'][(Math.random()*3)|0],'#ff8a2a',true);tone(110,.8,'sawtooth',.05,60);[523,659,523,784].forEach((f,i)=>setTimeout(()=>tone(f,.1,'square',.04),i*90));return}
  if(ch.id==='castell'){if(fo(p)>=0||p.cl){say(p.x,sy(p)-60,'Aquí no hi cap el pilar!','#ffcf9a');return}const h=Math.random()<.5?2:3;pilars.push(makePilar(p.x+p.face*28,p.y,p.face,h,1));p.spCd=p.cdMax;say(p.x,sy(p)-80,'Bugaderes! Xip xap!','#7cf29a',true);return}
  if(ch.id==='arraner'){projs.push({k:'molo',x:p.x+p.face*14,y:p.y,f:fo(p),z:34,vx:p.face*4.4,vz:4,rot:0,life:200});p.spCd=p.cdMax;sfx.thr()}
  else if(ch.id==='cadiraire'){projs.push({k:'chair',x:p.x+p.face*14,y:p.y,f:fo(p),z:26,vx:p.face*6.5,vz:0,rot:0,life:120,face:p.face,hs:new Set()});p.spCd=p.cdMax;sfx.thr()}
- else if(ch.id==='xango'){const on=enemies.filter(e=>!e.dead&&!e.gone&&Math.abs(e.x-p.x)<190);for(const e of on){if(e.boss)e.kidT=360;else{e.kid=1;e.hp=Math.min(e.hp,2);e.spd*=.85;e.wind=0}burst(e.x,sy(e)-30,['#ffd23f','#4ad7ff','#ff8a2a','#7cf29a'][(Math.random()*4)|0],16,3);say(e.x,sy(e)-60,['Vull un gelat!','Mama!','Anem a colònies?','Juguem a pilla-pilla?'][(Math.random()*4)|0],'#4ad7ff')}
+ else if(ch.id==='xango'){const on=enemies.filter(e=>!e.dead&&!e.gone&&Math.abs(e.x-p.x)<150);for(const e of on){if(e.boss)e.kidT=360;else{e.kid=1;e.hp=Math.min(e.hp,2);e.spd*=.85;e.wind=0}burst(e.x,sy(e)-30,['#ffd23f','#4ad7ff','#ff8a2a','#7cf29a'][(Math.random()*4)|0],16,3);say(e.x,sy(e)-60,['Vull un gelat!','Mama!','Anem a colònies?','Juguem a pilla-pilla?'][(Math.random()*4)|0],'#4ad7ff')}
   kidFx=40;p.spCd=p.cdMax;[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle',.05),i*90));say(p.x,sy(p)-80,'Tothom a fer colònies!','#7cf29a',true)}
  else if(ch.id==='reducte'){p.fury=360;p.spCd=p.cdMax;tone(70,.6,'sawtooth',.08,-30);shake=6;say(p.x,sy(p)-80,'PASTILLA! GRRRR!','#ff3a3a',true)}
- else if(ch.id==='horteres'){femT=90;flash=8;p.spCd=p.cdMax;let n=0;for(const e of enemies){if(e.dead||e.gone||e.x<camX-20||e.x>camX+W+20)continue;e.noHit=e.boss?240:420;e.wind=0;if(e.mode==='dash'||e.mode==='rev'||e.mode==='charge'){e.mode='rest';e.mt=20}if(n++<4)say(e.x,sy(e)-66,['Ai, no puc!','Ostres...','Perdó, perdó!'][(Math.random()*3)|0],'#c9a0ff')}[392,494,587,784].forEach((f,i)=>setTimeout(()=>tone(f,.2,'square',.04),i*110));say(p.x,sy(p)-80,'Juntes som més fortes!','#c9a0ff',true)}
- else if(ch.id==='queixal'){clouds.push({x:p.x,y:p.y,f:fo(p),r:12,max:150,t:400,seed:Math.random()*100});p.spCd=p.cdMax;tone(180,.9,'sawtooth',.03,-120);tone(90,1.2,'sine',.05,-30);say(p.x,sy(p)-80,['Fffffff...','Tranqui, tranqui...','Bona vibra, tio'][(Math.random()*3)|0],'#b9e07a',true)}
+ else if(ch.id==='horteres'){femT=90;flash=8;p.spCd=p.cdMax;let n=0;for(const e of enemies){if(e.dead||e.gone||Math.abs(e.x-p.x)>200)continue;e.noHit=e.boss?90:220;e.wind=0;if(e.mode==='dash'||e.mode==='rev'||e.mode==='charge'){e.mode='rest';e.mt=20}if(n++<4)say(e.x,sy(e)-66,['Ai, no puc!','Ostres...','Perdó, perdó!'][(Math.random()*3)|0],'#c9a0ff')}[392,494,587,784].forEach((f,i)=>setTimeout(()=>tone(f,.2,'square',.04),i*110));say(p.x,sy(p)-80,'Juntes som més fortes!','#c9a0ff',true)}
+ else if(ch.id==='queixal'){clouds.push({x:p.x,y:p.y,f:fo(p),r:12,max:115,t:320,seed:Math.random()*100});p.spCd=p.cdMax;tone(180,.9,'sawtooth',.03,-120);tone(90,1.2,'sine',.05,-30);say(p.x,sy(p)-80,['Fffffff...','Tranqui, tranqui...','Bona vibra, tio'][(Math.random()*3)|0],'#b9e07a',true)}
  else if(ch.id==='sanfran'){
   const tg=enemies.filter(e=>!e.dead&&!e.gone&&!e.cl&&e.x>camX&&e.x<camX+W).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x)).slice(0,3);
   if(!tg.length)bolts.push({x:p.x+p.face*100,y:p.y,f:fo(p),t:30});
-  for(const e of tg){bolts.push({x:e.x,y:e.y,f:fo(e),t:30});damage(e,4,e.x>p.x?1:-1);if(!e.dead){e.stun=Math.max(e.stun,100);e.mode='rest'}}
+  for(const e of tg){bolts.push({x:e.x,y:e.y,f:fo(e),t:30});damage(e,3,e.x>p.x?1:-1);if(!e.dead){e.stun=Math.max(e.stun,100);e.mode='rest'}}
   emb=60;flash=10;shake=8;sfx.bolt();say(p.x,sy(p)-80,['Sempre a punt!','Per Baden-Powell!','Uniu-vos a la secta!'][(Math.random()*3)|0],'#c9a0ff',true);p.spCd=p.cdMax}
  else{if(dj&&!dj.dead){say(p.x,sy(p)-60,'El De Juan ja hi és','#ffb36a');return}
   dj={x:Math.max(camX+20,Math.min(camX+W-20,p.x-p.face*34)),y:p.y,f:fo(p),face:p.face,hp:8,max:8,hurt:0,wind:0,rec:0,dead:0,z:0,vz:0,dvx:0,kx:0,fade:0,walk:0,talk:120};
-  burst(dj.x,sy(dj)-25,'#ffd23f',20,3);sfx.dj();say(dj.x,sy(dj)-66,'Poder crosta!','#ffb36a',true);p.spCd=60}
+  burst(dj.x,sy(dj)-25,'#ffd23f',20,3);sfx.dj();say(dj.x,sy(dj)-66,'Poder crosta!','#ffb36a',true);p.spCd=p.cdMax}
 }
 function startEvent(type){
  if(ev)return;const R=Math.random;const dir=-1,x0=camX+W+60;
@@ -630,13 +630,13 @@ function update(){
  rings=rings.filter(r=>r.r<r.max);
  for(const c of clouds){c.t--;if(c.r<c.max)c.r+=4;c.x+=Math.sin(tick/50+c.seed)*.15;
   if(c.host){if(!c.hitP&&c.t>40&&sameF(p,c)&&!p.pow&&Math.abs(p.x-c.x)<c.r*.8&&Math.abs(p.y-c.y)<30){c.hitP=1;p.stun=110;say(p.x,sy(p)-70,'Ostres, quin mareig...','#b9e07a',true)}}
-  else if(c.t>60)for(const e of enemies){if(e.dead||e.gone)continue;const dx=(e.x-c.x)/c.r,dy=sameF(e,c)?(e.y-c.y)*2.5/c.r:.3;if(dx*dx+dy*dy<1){e.stun=Math.max(e.stun,e.boss?90:240);e.wind=0;if(e.mode==='dash'||e.mode==='rev'||e.mode==='charge'){e.mode='rest';e.mt=20}e.high=1;if(!e.saidHigh){e.saidHigh=1;say(e.x,sy(e)-70,['Flipant!','Quin colocón...','On sóc?','Uaaaala'][(Math.random()*4)|0],'#b9e07a')}}}
+  else if(c.t>60)for(const e of enemies){if(e.dead||e.gone)continue;const dx=(e.x-c.x)/c.r,dy=sameF(e,c)?(e.y-c.y)*2.5/c.r:.3;if(dx*dx+dy*dy<1){e.stun=Math.max(e.stun,e.boss?60:180);e.wind=0;if(e.mode==='dash'||e.mode==='rev'||e.mode==='charge'){e.mode='rest';e.mt=20}e.high=1;if(!e.saidHigh){e.saidHigh=1;say(e.x,sy(e)-70,['Flipant!','Quin colocón...','On sóc?','Uaaaala'][(Math.random()*4)|0],'#b9e07a')}}}
   if(tick%3===0)parts.push({x:c.x+(Math.random()*2-1)*c.r,y:base(c)+c.y-10-Math.random()*60,vx:(Math.random()-.5)*.4,vy:-.4,t:40,c:'rgba(220,230,210,.5)',fl:1})}
  clouds=clouds.filter(c=>c.t>0);
  for(const w of warns){w.t--;if(w.t===0){bolts.push({x:w.x,y:w.y,f:w.f,t:30,host:1});sfx.bolt();shake=6;if(sameF(p,w)&&Math.abs(p.x-w.x)<28&&Math.abs(p.y-w.y)<16)hurtPlayer(2,w.x)}}
  warns=warns.filter(w=>w.t>0);
- if(p.fire>0){p.fire--;fireSparks(p.x,sy(p));if(p.fire%15===0)for(const e of enemies){if(e.dead||e.gone||e.cl||!sameF(e,p))continue;const dx=e.x-p.x;if(Math.abs(dx)<58&&Math.abs(e.y-p.y)<22){damage(e,2,dx>0?1:-1,'p');if(!e.dead&&!e.boss){e.x+=(dx>0?1:-1)*10;e.wind=0}if(Math.random()<.25)say(e.x,sy(e)-60,['Crema!','Ai, ai, ai!','Quina calor!'][(Math.random()*3)|0],'#ffcf9a')}}}
- if(pilars.length)pilarStep((q,reach)=>{for(const e of enemies){if(e.dead||e.gone||e.cl||fo(e)>=0)continue;const d=(e.x-q.x)*q.f;if(d>-10&&d<reach&&Math.abs(e.y-q.y)<26){damage(e,2+q.h,q.f,'p');if(!e.dead&&!e.boss){e.stun=Math.max(e.stun|0,90);e.wind=0}}}});
+ if(p.fire>0){p.fire--;fireSparks(p.x,sy(p));if(p.fire%20===0)for(const e of enemies){if(e.dead||e.gone||e.cl||!sameF(e,p))continue;const dx=e.x-p.x;if(Math.abs(dx)<58&&Math.abs(e.y-p.y)<22){damage(e,1,dx>0?1:-1,'p');if(!e.dead&&!e.boss){e.x+=(dx>0?1:-1)*10;e.wind=0}if(Math.random()<.25)say(e.x,sy(e)-60,['Crema!','Ai, ai, ai!','Quina calor!'][(Math.random()*3)|0],'#ffcf9a')}}}
+ if(pilars.length)pilarStep((q,reach)=>{for(const e of enemies){if(e.dead||e.gone||e.cl||fo(e)>=0)continue;const d=(e.x-q.x)*q.f;if(d>-10&&d<reach&&Math.abs(e.y-q.y)<26){damage(e,3+q.h,q.f,'p');if(!e.dead&&!e.boss){e.stun=Math.max(e.stun|0,130);e.wind=0}}}});
  if(emb>0)emb--;for(const b of bolts)b.t--;bolts=bolts.filter(b=>b.t>0);if(flash>0)flash--;
  // items
  for(const it of items){if(!p.cl&&sameF(p,it)&&Math.abs(p.x-it.x)<18&&Math.abs(p.y-it.y)<16){it.got=1;sfx.pick();
@@ -1294,7 +1294,7 @@ function duelSpecial(){if(p.spCd>0)return;const n=nearestOpp();p.spCd=p.cdMax;co
  else if(ch.id==='reducte'){p.fury=300;tone(70,.6,'sawtooth',.08,-30);sayS('PASTILLA! GRRRR!')}
  else if(ch.id==='horteres'){for(const o of aliveOpps())sendHit(o,{d:0,st:'nohit',t:240});femT=90;net.send('fx',{k:'fem'});sayS('Juntes som més fortes!')}
  else if(ch.id==='queixal'){clouds.push({x:p.x,y:p.y,r:12,max:140,t:300,seed:Math.random()*100});net.send('fx',{k:'smoke',x:p.x,y:p.y});for(const o of aliveOpps())if(near(o,140,40))sendHit(o,{d:0,st:'stun',t:110});sayS('Bona vibra, tio...')}
- else if(ch.id==='diables'){p.fire=270;net.send('fx',{k:'fire'});sayS('Visca el foc!')}
+ else if(ch.id==='diables'){p.fire=240;net.send('fx',{k:'fire'});sayS('Visca el foc!')}
  else if(ch.id==='castell'){const h=Math.random()<.5?2:3;pilars.push(makePilar(p.x+p.face*28,p.y,p.face,h,1));net.send('fx',{k:'pil',x:Math.round(p.x+p.face*28),y:Math.round(p.y),f:p.face,h});sayS('Bugaderes! Xip xap!')}
  else if(ch.id==='sanfran'){if(n){warns.push({x:n.x,y:n.y,t:45,mine:1});net.send('fx',{k:'warn',x:n.x,y:n.y})}emb=60;sayS('Uniu-vos a la secta!')}}
 function updateDuel(){const D=duel;if(!D)return;frames++;lobbyTick();
