@@ -48,6 +48,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #pname:focus{outline:none;border-color:#ffd23f}
 .pb{min-height:44px;padding:0 16px;border-radius:4px;border:0;font:400 11px 'Press Start 2P',monospace;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.45)}
 #psave{background:#ffd23f;color:#1a1300}
+#tst{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-140%);z-index:60;pointer-events:none;width:min(92vw,380px);box-sizing:border-box;padding:12px 14px;background:#0b0a1a;box-shadow:inset 0 0 0 3px #9fd8ff,0 6px 0 rgba(0,0,0,.5);font:400 11px 'Press Start 2P',monospace;text-align:center;line-height:1.6;transition:transform .25s steps(4)}#tst.on{transform:translate(-50%,0)}#tst b{display:block;font-weight:400}#tst small{display:block;color:#fff;font-size:8px;margin-top:6px}
 #pclose{width:100%;background:#7cf29a;color:#0b2a14;margin-top:12px;position:sticky;bottom:0;z-index:5;box-shadow:0 -12px 14px 2px #17132e,inset 0 0 0 3px #0b0a1a,inset 0 -7px 0 rgba(0,0,0,.32),inset 0 6px 0 rgba(255,255,255,.22)!important}
 #plist{list-style:none;margin:0;padding:0;font-size:10px}
 #plist li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;padding:8px 6px;border-bottom:1px solid #2a2450;align-items:center}
@@ -800,7 +801,8 @@ function endGame(won){state=won?'win':'dead';endT=0;ctlEl.classList.add('off');i
 let SURV=0,survN=0,survT=0;
 function buzz(v){try{if(navigator.vibrate&&lsGet('hortarush.vib',1))navigator.vibrate(v)}catch(e){}}
 let toasts=[];
-function toastMsg(a,b,c){toasts.push({a,b,c:c||'#7cf29a',t:200});tone(660,.08,'square',.05);setTimeout(()=>tone(990,.14,'square',.05),90)}
+let tstT=null;function domToast(a,b,c){let el=$('tst');if(!el){el=document.createElement('div');el.id='tst';document.body.appendChild(el)}el.textContent='';const h=document.createElement('b');h.textContent=a;h.style.color=c||'#7cf29a';el.appendChild(h);if(b){const sm=document.createElement('small');sm.textContent=b;el.appendChild(sm)}el.classList.add('on');clearTimeout(tstT);tstT=setTimeout(()=>el.classList.remove('on'),3300)}
+function toastMsg(a,b,c){if(state!=='play'){domToast(a,b,c)}else toasts.push({a,b,c:c||'#7cf29a',t:200});tone(660,.08,'square',.05);setTimeout(()=>tone(990,.14,'square',.05),90)}
 function drawToast(){const T=toasts[0];if(!T)return;T.t--;if(T.t<=0){toasts.shift();return}const a=Math.min(1,T.t/20,(200-T.t)/12),y=state==='play'?Math.min(150,VH*.22):state==='clear'?44:VH-130;
  ctx.save();ctx.globalAlpha=a;ctx.fillStyle='rgba(10,8,26,.92)';rr(W/2-170,y-26,340,52,6);ctx.fill();ctx.strokeStyle=T.c;ctx.lineWidth=2;ctx.stroke();ctx.textAlign='center';
  outlined(T.a,W/2,y-6,T.c,'10px "Press Start 2P",monospace');outlined(T.b,W/2,y+13,'#fff','7px "Press Start 2P",monospace');ctx.restore();ctx.globalAlpha=1}
