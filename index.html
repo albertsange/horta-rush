@@ -24,6 +24,7 @@ canvas{display:block;width:100%;height:100%}
 #bS.ready{box-shadow:0 0 0 3px #ffd23f,0 0 18px #ffd23f;animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 3px #ffd23f,0 0 4px #ffd23f}}
 #bT{right:34px;bottom:124px;width:62px;height:62px;background:rgba(240,200,60,.38);font-size:11px}
+#mu{position:absolute;left:162px;bottom:22px;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;font-size:18px;pointer-events:auto;touch-action:manipulation;padding:0}
 #scd{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,0,0,.65) var(--p,0deg),transparent 0);pointer-events:none}
 .b span{position:relative}
 #rk{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(40px + env(safe-area-inset-bottom));padding:12px 22px;border-radius:999px;border:2px solid #ffd23f;background:rgba(255,210,63,.15);color:#ffd23f;font:800 15px system-ui;min-height:44px;cursor:pointer}
@@ -61,6 +62,7 @@ canvas{display:block;width:100%;height:100%}
 <canvas id="c"></canvas>
 <div id="ctl" class="off">
 <div id="joy"><div id="knob"></div></div>
+<button id="mu" aria-label="Música">🔊</button>
 <div class="b" id="bS"><i id="scd"></i><span id="sl">ESPECIAL</span></div>
 <div class="b" id="bA">COP</div>
 <div class="b" id="bT"><span>TABAC</span><span id="tc">x3</span></div>
@@ -99,7 +101,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1||!inPanel(e.targ
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 /* ---------- audio ---------- */
 let AC=null;
-function unlockAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}}
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}}
 function tone(f,d,type,v,slide){if(!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const sfx={swing:()=>tone(220,.06,'triangle',.05,-90),hit:()=>tone(150,.1,'square',.07,-70),ko:()=>{tone(520,.08);setTimeout(()=>tone(780,.12),70)},
 hurt:()=>tone(120,.25,'sawtooth',.07,-60),pick:()=>{tone(660,.07,'square',.05);setTimeout(()=>tone(990,.1,'square',.05),60)},stun:()=>tone(900,.3,'sine',.06,-600),
@@ -108,13 +110,31 @@ wep:()=>[440,554,659,880].forEach((f,i)=>setTimeout(()=>tone(f,.12,'square',.05)
 bolt:()=>{tone(60,.5,'sawtooth',.1,-20);tone(1800,.2,'square',.04,-1500)},bass:()=>{tone(55,.35,'sine',.12,-10);tone(110,.2,'square',.04,-50)},
 zoom:()=>tone(500,.25,'sawtooth',.03,600),beer:()=>[392,523,659,784,1046,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.14,'square',.05),i*90)),fine:()=>tone(880,.4,'square',.04,-300)};
 const MEL={gegants:[659,0,784,880,784,659,587,0,659,784,659,587,523,0,587,0],sardanes:[523,587,659,698,784,0,698,659,587,523,587,659,587,0,523,0]};
+let musicOn=(()=>{try{return localStorage.getItem('hortarush.music')!=='0'}catch(e){return true}})(),nextT=0,mstep=0,NB=null;
+const BPM=168,ST=60/BPM/2,ROOT=[82.41,65.41,98,73.42];
+const LEAD=[[329.6,392,493.9,392,329.6,0,293.7,329.6],[523.3,493.9,392,329.6,392,0,392,440],[493.9,493.9,587.3,493.9,392,0,440,493.9],[440,370,293.7,370,440,0,493.9,440],
+ [659.3,0,587.3,493.9,587.3,0,493.9,392],[523.3,0,493.9,440,392,0,329.6,392],[587.3,0,587.3,659.3,587.3,493.9,392,440],[440,0,370,440,493.9,0,587.3,0]];
+function nt(f,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+function noise(t,d,v,hp){if(!NB){NB=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t);s.stop(t+d+.02)}
+function musicTick(){if(!AC||!musicOn||state!=='play'){nextT=0;return}
+ const et=ev&&ev.type,quiet=et==='gegants'||et==='sardanes';if(nextT<AC.currentTime)nextT=AC.currentTime+.05;
+ while(nextT<AC.currentTime+.2){const st=mstep%8,bar=(mstep>>3)%8,t=nextT;
+  try{const r=ROOT[bar%4];
+   if(!quiet){nt([r,r,r*2,r,r,r*2,r,r*2][st],t,ST*.9,'square',.045);const f=LEAD[bar][st];if(f)nt(f,t,ST*.85,'square',.028)}
+   if(st%4===0)nt(150,t,.14,'sine',.12);if(st%4===2)noise(t,.12,.09,1200);noise(t,.03,.025,7000);
+  }catch(e){}
+  nextT+=ST;mstep++}}
+setInterval(musicTick,40);
+const muEl=document.getElementById('mu');function syncMu(){muEl.textContent=musicOn?'🔊':'🔇'}syncMu();
+muEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();unlockAudio();musicOn=!musicOn;try{localStorage.setItem('hortarush.music',musicOn?'1':'0')}catch(_){}syncMu()});
 let step=0;
-setInterval(()=>{if(!AC||state!=='play')return;const s=step++%16;const et=ev&&ev.type;
+setInterval(()=>{if(!AC||state!=='play'||!musicOn)return;const s=step++%16;const et=ev&&ev.type;
  if(et==='gegants'){if(MEL.gegants[s])tone(MEL.gegants[s],.12,'square',.025)}
  else if(et==='sardanes'){if(MEL.sardanes[s])tone(MEL.sardanes[s]*2,.13,'triangle',.04)}
  else if(et==='correfoc'){if(s%2===0)tone(90,.1,'sine',.09,-40);if(s%4===3)tone(180,.08,'triangle',.05)}
  else if(et==='mossos'){if(s%4===0)tone(900,.25,'square',.018);if(s%4===2)tone(700,.25,'square',.018)}
- else if(lvl===0&&camX<760){if(s%4===0)tone(150,.16,'sine',.09,-110);if(s%4===2)tone(2400,.03,'square',.012);if(s%2===0)tone([110,110,147,131][(s>>2)%4],.13,'triangle',.035)}},140);
+},140);
 
 /* ---------- input ---------- */
 const keys={l:0,r:0,u:0,d:0};let aP=0,tP=0,sP=0,jx=0,jy=0,jid=null;
