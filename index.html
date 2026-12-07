@@ -96,7 +96,12 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #bS.ready{animation:rdy .5s steps(2) infinite}
 @keyframes rdy{50%{filter:brightness(1.5) drop-shadow(0 0 6px #ffd23f)}}
 #scd{inset:6px!important}
-#joy,#knob,#bA,#bS,#bT,#mu{background-size:100% 100%!important;background-repeat:no-repeat!important}
+#joy,#knob,#bA,#bS,#bT,#mu,#pauB{background-size:100% 100%!important;background-repeat:no-repeat!important}
+#pauB{position:absolute;left:162px;bottom:76px;width:44px;height:44px;border:0;border-radius:50%;background-color:transparent;color:#fff;font:400 11px 'Press Start 2P',monospace;letter-spacing:-2px;pointer-events:auto;touch-action:manipulation;padding:0;image-rendering:pixelated;text-shadow:2px 2px 0 #0b0a1a}
+#ppau{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+#ppau button{min-height:54px;font-size:11px;color:#fff;cursor:pointer}
+#ppau .st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px;text-align:center;font-size:8px;color:#9a96c0}
+#ppau .st b{display:block;font-weight:400;font-size:11px;color:#ffd23f;margin-top:4px}
 #modesold{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(168px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:2;width:min(360px,92%)}
 #modes button{flex:1;padding:10px 6px;border-radius:4px;font:400 10px 'Press Start 2P',monospace;min-height:48px;box-shadow:0 4px 0 rgba(0,0,0,.5);cursor:pointer;line-height:1.5}
 #pch h3{margin:16px 0 6px;font-size:11px;font-weight:400;color:#c9a0ff}
@@ -119,6 +124,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 <div id="ctl" class="off">
 <div id="joy"><div id="knob"></div></div>
 <button id="mu" aria-label="Música">🔊</button>
+<button id="pauB" aria-label="Pausa">II</button>
 <div class="b" id="bS"><i id="scd"></i><span id="sl">ESPECIAL</span></div>
 <div class="b" id="bA">COP</div>
 <div class="b" id="bT"><span>TABAC</span><span id="tc">x3</span></div>
@@ -150,6 +156,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 <div id="pduel" class="off"></div>
 <div id="pch" class="off"></div>
 <div id="popt" class="off"></div>
+<div id="ppau" class="off"></div>
 <button class="pb" id="pclose">Tornar a jugar</button>
 <button class="lnk" id="pren">Canvia el nom</button>
 </div></div>
@@ -203,7 +210,7 @@ const LEAD=[[329.6,392,493.9,392,329.6,0,293.7,329.6],[523.3,493.9,392,329.6,392
 function nt(f,t,d,type,v,sl){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+sl),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
 function noise(t,d,v,hp){if(!NB){NB=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t);s.stop(t+d+.02)}
-function musicTick(){if(!AC||!musicOn||(state!=='play'&&state!=='duel')){nextT=0;return}
+function musicTick(){if(!AC||!musicOn||paused||(state!=='play'&&state!=='duel')){nextT=0;return}
  const et=ev&&ev.type,quiet=et==='gegants'||et==='sardanes';if(nextT<AC.currentTime)nextT=AC.currentTime+.05;
  while(nextT<AC.currentTime+.2){const st=mstep%8,bar=(mstep>>3)%8,t=nextT;
   try{const r=ROOT[bar%4];
@@ -225,11 +232,11 @@ function pxDisc(n,rgb,a,ring){const c=document.createElement('canvas');c.width=c
  if(ring){g.fillStyle='rgba(255,255,255,.35)';const m=Math.round(R);for(const [x,y] of [[m,3],[m,n-4],[3,m],[n-4,m]])g.fillRect(x-1,y-1,2,2)}
  return 'url('+c.toDataURL()+')'}
 {const S=(id,n,rgb,a,ring)=>{const el=document.getElementById(id);if(el)el.style.backgroundImage=pxDisc(n,rgb,a,ring)};
- S('joy',28,[255,255,255],.1,1);S('knob',14,[230,230,240],.7);S('bA',22,[220,60,70],.72);S('bS',18,[140,80,220],.72);S('bT',16,[230,180,40],.72);S('mu',12,[40,36,70],.8)}
+ S('joy',28,[255,255,255],.1,1);S('knob',14,[230,230,240],.7);S('bA',22,[220,60,70],.72);S('bS',18,[140,80,220],.72);S('bT',16,[230,180,40],.72);S('mu',12,[40,36,70],.8);S('pauB',12,[40,36,70],.8)}
 const muEl=document.getElementById('mu');function syncMu(){muEl.textContent=musicOn?'🔊':'🔇'}syncMu();
 muEl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();unlockAudio();musicOn=!musicOn;try{localStorage.setItem('hortarush.music',musicOn?'1':'0')}catch(_){}syncMu()});
 let step=0;
-setInterval(()=>{if(!AC||state!=='play'||!musicOn)return;const s=step++%16;const et=ev&&ev.type;
+setInterval(()=>{if(!AC||state!=='play'||!musicOn||paused)return;const s=step++%16;const et=ev&&ev.type;
  if(et==='gegants'){if(MEL.gegants[s])tone(MEL.gegants[s],.12,'square',.025)}
  else if(et==='sardanes'){if(MEL.sardanes[s])tone(MEL.sardanes[s]*2,.13,'triangle',.04)}
  else if(et==='correfoc'){if(s%2===0)tone(90,.1,'sine',.09,-40);if(s%4===3)tone(180,.08,'triangle',.05)}
@@ -252,7 +259,7 @@ joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend
 const KM={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d'};
 const DEV=false;
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;unlockAudio();if(state==='select'&&panel.classList.contains('off')){if(e.key==='ArrowLeft'){selI--;return}if(e.key==='ArrowRight'){selI++;return}}const k=KM[e.key];if(k){e.preventDefault();keys[k]=1;return}
- if(e.repeat)return;const q=e.key.toLowerCase();if(q==='x'||q==='j'||q===' ')aP=1;if(q==='q'&&state==='play'&&p){const o=[...p.owned].sort((a,b)=>a-b);p.wi=o[(o.indexOf(p.wi)+1)%o.length]}if(q==='c'||q==='k')tP=1;if(q==='v'||q==='z'||q==='l')sP=1;
+ if(e.repeat)return;const q=e.key.toLowerCase();if((q==='p'||e.key==='Escape')&&state==='play'){paused?resumeGame():pauseGame();return}if(q==='x'||q==='j'||q===' ')aP=1;if(q==='q'&&state==='play'&&p){const o=[...p.owned].sort((a,b)=>a-b);p.wi=o[(o.indexOf(p.wi)+1)%o.length]}if(q==='c'||q==='k')tP=1;if(q==='v'||q==='z'||q==='l')sP=1;
  if(DEV&&state==='play'){if('1234'.includes(q)){ev=null;startEvent(['gegants','correfoc','sardanes','mossos'][+q-1])}if(q==='b')items.push({k:'beer',x:p.x+30,y:p.y});if(q==='n'){waves.forEach(w=>w.done=1);enemies.forEach(e=>e.dead=1);lock=null;camX=LV.len-W;p.x=LV.len-20}}
  if(e.key==='Enter'||e.key===' ')menuKey()});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=0});
@@ -333,7 +340,7 @@ function makeDeco(th,len,seed){
   for(let x=120;x<len;x+=260)d.trees.push({x:x+R()*60,r:34,h:80})}
  return d;
 }
-function newRun(){SURV=0;score=0;kills=0;dropLvl=0;runFrames=0;p={x:60,y:60,face:1,hp:ch.hp+chUp(ch.id).hp,max:ch.hp+chUp(ch.id).hp,inv:0,atk:0,atkCd:0,hit:null,wi:0,tob:3,spCd:0,walk:0,kb:0,pow:0,splash:0,fined:0};slEl.textContent=ch.btn;{const u=chUp(ch.id);p.dmgUp=u.dmg;p.cdMax=Math.round(p.cdMax*(1-.18*u.cd));p.owned=new Set([0]);p.wcap=UP.gun>=2?90:60;p.water=p.wcap;p.pet=UP.pet;if(UP.gun>=1)p.owned.add(5);if(p.pet>0)p.owned.add(6);UP.pet=0;saveUP();p.coinsRun=0}runId=Math.random().toString(36).slice(2,8).padEnd(6,'0');lastSaved=0;rivals=[];passed=new Set();loadRivals();startLevel(0);startRunCls()}
+function newRun(){paused=false;SURV=0;score=0;kills=0;dropLvl=0;runFrames=0;p={x:60,y:60,face:1,hp:ch.hp+chUp(ch.id).hp,max:ch.hp+chUp(ch.id).hp,inv:0,atk:0,atkCd:0,hit:null,wi:0,tob:3,spCd:0,walk:0,kb:0,pow:0,splash:0,fined:0};slEl.textContent=ch.btn;{const u=chUp(ch.id);p.dmgUp=u.dmg;p.cdMax=Math.round(p.cdMax*(1-.18*u.cd));p.owned=new Set([0]);p.wcap=UP.gun>=2?90:60;p.water=p.wcap;p.pet=UP.pet;if(UP.gun>=1)p.owned.add(5);if(p.pet>0)p.owned.add(6);UP.pet=0;saveUP();p.coinsRun=0}runId=Math.random().toString(36).slice(2,8).padEnd(6,'0');lastSaved=0;rivals=[];passed=new Set();loadRivals();startLevel(0);startRunCls()}
 function startLevel(i){
  tip=null;
  lvl=i;LV=LEVELS[i];clouds=[];warns=[];enemies=[];items=[];projs=[];parts=[];texts=[];fires=[];rings=[];bolts=[];dj=null;ev=null;
@@ -436,6 +443,7 @@ function stepClimb(o){o.cl.t++;if(o.cl.t>=o.cl.d){o.f=o.cl.to;o.y=o.cl.to<0?8:PB
 function update(){
  tick++;
  if(state==='duel'){updateDuel();aP=tP=sP=0;return}
+ if(paused){aP=tP=sP=0;return}
  if(state!=='play'){endT++;aP=tP=sP=0;selA+=(selI-selA)*.16;return}
  if(p.splash>0)p.splash--;
  frames++;runFrames++;
@@ -794,6 +802,23 @@ async function shareScore(rec,won){const url=location.origin+location.pathname;
   if(navigator.share){await navigator.share({title:'Horta Rush',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
  window.open('https://wa.me/?text='+encodeURIComponent(txt+' '+url),'_blank')}
 
+/* pause */
+let paused=false,quitArm=0;
+function pauseGame(){if(state!=='play'||paused)return;paused=true;jx=jy=0;for(const k in keys)keys[k]=0;openPause()}
+function resumeGame(){paused=false;quitArm=0;if(pmode)panel.classList.add('off');pmode=null;try{document.activeElement.blur()}catch(e){}}
+function openPause(){showPanel('pause');$('ptitle').textContent='⏸ PAUSA';$('psub').textContent=ch.n+(SURV?' · Nit eterna · onada '+survN:' · nivell '+(lvl+1)+': '+LV.n);$('pclose').textContent='▶ CONTINUA';
+ const box=$('ppau');box.textContent='';quitArm=0;
+ const st=document.createElement('div');st.className='st';const s=Math.floor(runFrames/60);
+ for(const [k,v] of [['PUNTS',score.toLocaleString('ca')],['KOs',kills],['TEMPS',Math.floor(s/60)+':'+String(s%60).padStart(2,'0')]]){const d=document.createElement('div');d.textContent=k;const b=document.createElement('b');b.textContent=v;d.appendChild(b);st.appendChild(d)}box.appendChild(st);
+ const mk=(t,bg,fn)=>{const b=document.createElement('button');b.className='px';b.style.background=bg;b.textContent=t;b.addEventListener('click',fn);box.appendChild(b);return b};
+ mk('⚙️ OPCIONS','#3a3266',()=>openOpt());
+ mk('🔁 REINICIA','#2a6fb0',()=>{if(quitArm!==2){quitArm=2;rb.textContent='SEGUR? TOCA UN ALTRE COP';return}const sv=SURV;saveOnLeave();paused=false;panel.classList.add('off');pmode=null;if(sv)startSurv();else newRun()});
+ const rb=box.lastChild;
+ const qb=mk('🏠 SURT AL MENÚ','#b0363f',()=>{if(quitArm!==1){quitArm=1;qb.textContent='SEGUR? ES DESA LA PUNTUACIÓ';return}quitRun()});
+}
+function quitRun(){saveOnLeave();paused=false;panel.classList.add('off');pmode=null;ctlEl.classList.add('off');SURV=0;selMode='run';state='title';banner=null;p=null;LV=LEVELS[0];deco=null;toasts=[]}
+$('pauB').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pauseGame()});
+
 /* ---------- leaderboard ---------- */
 const LKEY='hortarush.scores',NKEY='hortarush.name',BKEY='hortarush.best',CKEY='hortarush.classes';
 function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
@@ -827,7 +852,7 @@ async function saveScore(rec){
  if(rec.score<=lastSaved)return true;lastSaved=rec.score;return pushScore(rec,false);
 }
 function saveOnLeave(){if(state!=='play'||!p||!runId||score<=lastSaved)return;const rec={name:myName||'Anònim',score,level:SURV?survN:lvl+1,fighter:ftag()};saveLocal(rec);lastSaved=score;pushScore(rec,true)}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveOnLeave()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){saveOnLeave();if(state==='play'&&!paused)pauseGame()}});
 addEventListener('pagehide',saveOnLeave);
 function sumClasses(rows){const runs=new Map();rows.forEach((r,i)=>{const f=String(r.fighter||'');if(isS(f))return;const k=f.includes('#')?f:f+'#old'+i;const v=Number(r.score)||0;if(!runs.has(k)||v>runs.get(k))runs.set(k,v)});const m={};for(const c of CHARS)m[c.n]={name:c.n,id:c.id,total:0,games:0};for(const [k,v] of runs){const c=fname(k);if(m[c]){m[c].total+=v;m[c].games++}}return Object.values(m).sort((a,b)=>b.total-a.total)}
 async function fetchClasses(){
@@ -859,8 +884,8 @@ async function renderList(){
  else pm.textContent=myName?'Encara no surts en aquesta llista. A jugar!':'';
  $('pnote').textContent=res.online?(t==='s'?'Nit eterna: onades infinites a les Cotxeres. Es compta la millor partida de cadascú.':'Rànquing en línia: el veuen tots els que juguen. Es compta la millor partida de cadascú.'):res.err?'No s’ha pogut connectar amb el rànquing en línia. Es mostren les partides d’aquest dispositiu.':'Rànquing d’aquest dispositiu.';
 }
-function showPanel(mode){pmode=mode;panel.classList.remove('off');$('pshop').classList.toggle('off',mode!=='shop');$('pch').classList.toggle('off',mode!=='ch');$('popt').classList.toggle('off',mode!=='opt');const dm=mode==='duel'||mode==='qr'||mode==='dres';$('pduel').classList.toggle('off',!dm);
- $('pform').classList.toggle('off',mode!=='name');$('pboard').classList.toggle('off',mode==='name'||mode==='shop'||mode==='ch'||mode==='opt'||dm);$('pbig').classList.toggle('off',mode!=='end');
+function showPanel(mode){pmode=mode;panel.classList.remove('off');$('pshop').classList.toggle('off',mode!=='shop');$('pch').classList.toggle('off',mode!=='ch');$('popt').classList.toggle('off',mode!=='opt');$('ppau').classList.toggle('off',mode!=='pause');const dm=mode==='duel'||mode==='qr'||mode==='dres';$('pduel').classList.toggle('off',!dm);
+ $('pform').classList.toggle('off',mode!=='name');$('pboard').classList.toggle('off',mode==='name'||mode==='shop'||mode==='ch'||mode==='opt'||mode==='pause'||dm);$('pbig').classList.toggle('off',mode!=='end');
  $('pclose').classList.toggle('off',mode==='name');$('pren').classList.toggle('off',mode!=='board');}
 const CCOST=[60,150,320],WCOST=[50,140];
 function shopChar(){if(state==='select'){const n=CHARS.length;return CHARS[((Math.round(selI)%n)+n)%n]}return ch}
@@ -903,7 +928,7 @@ $('psave').addEventListener('click',()=>{const name=$('pname').value.trim().repl
  if(n){panel.classList.add('off');pmode=null;n()}else openBoard()});
 $('pname').addEventListener('keydown',e=>{if(e.key==='Enter')$('psave').click()});
 $('pren').addEventListener('click',()=>openName(null));
-$('pclose').addEventListener('click',()=>{try{document.activeElement.blur()}catch(e){}const m=pmode;panel.classList.add('off');pmode=null;if(m==='duel'||m==='qr'||m==='dres'){leaveDuel();return}if(m==='shop'){rkEl.classList.toggle('off',state!=='title');return}if(m==='end'){if(SURV){SURV=0;selMode='run';state='title'}else state='select';endT=0}if(m==='ch'||m==='opt'){rkEl.classList.toggle('off',state!=='title');return}rkEl.classList.toggle('off',state!=='title');if(state==='title')updateRk()});
+$('pclose').addEventListener('click',()=>{try{document.activeElement.blur()}catch(e){}const m=pmode;panel.classList.add('off');pmode=null;if(m==='duel'||m==='qr'||m==='dres'){leaveDuel();return}if(m==='shop'){rkEl.classList.toggle('off',state!=='title');return}if(m==='end'){if(SURV){SURV=0;selMode='run';state='title'}else state='select';endT=0}if(m==='pause'){resumeGame();return}if(m==='opt'&&paused){openPause();return}if(m==='ch'||m==='opt'){rkEl.classList.toggle('off',state!=='title');return}rkEl.classList.toggle('off',state!=='title');if(state==='title')updateRk()});
 rkEl.addEventListener('click',e=>{e.stopPropagation();openBoard()});
 panel.addEventListener('pointerdown',e=>e.stopPropagation());
 updateRk();
@@ -1499,8 +1524,8 @@ function drawHUD(){
  ctx.textAlign='right';outlined('🪙 '+UP.coins,W-10,78,'#ffd23f','9px "Press Start 2P",monospace');
  ctx.textAlign='left';const nx=dropLvl<4?UNLOCK[dropLvl+1]-kills:0;if(nx>0)outlined('Arma nova en '+nx+' KO'+(nx>1?'s':''),10,63,'rgba(255,255,255,.75)','7px "Press Start 2P",monospace');
  ctx.textAlign='right';outlined(score.toLocaleString('ca')+' pts',W-10,20,'#ffd23f','9px "Press Start 2P",monospace');
- const rv=rivals.find(r=>r.score>score);if(rv){const pos=rivals.filter(r=>r.score>score).length+1;ctx.textAlign='center';outlined('Aniries #'+pos+' · per passar '+rv.name+': '+(rv.score-score).toLocaleString('ca'),W/2,GT+BAND+28,'rgba(255,255,255,.8)','8px "Press Start 2P",monospace')}
- else if(rivals.length&&score>0){ctx.textAlign='center';outlined('Vas primer del rànquing!',W/2,GT+BAND+28,'#ffd23f','8px "Press Start 2P",monospace')}
+ const rv=rivals.find(r=>r.score>score);if(rv){const pos=rivals.filter(r=>r.score>score).length+1;ctx.textAlign='left';outlined('#'+pos+' · '+String(rv.name).slice(0,10)+' a '+(rv.score-score).toLocaleString('ca'),12,GT+BAND+28,'rgba(255,255,255,.8)','7px "Press Start 2P",monospace')}
+ else if(rivals.length&&score>0){ctx.textAlign='left';outlined('Vas primer del rànquing!',12,GT+BAND+28,'#ffd23f','8px "Press Start 2P",monospace')}
  outlined('KO '+kills,W-56,37,'#fff','9px "Press Start 2P",monospace');ctx.save();ctx.translate(W-40,33);packShape();ctx.restore();outlined('x'+p.tob,W-10,37,'#fff','9px "Press Start 2P",monospace');
  const bx=W-110,bw=100,fr=SURV?(survN%5)/5:Math.min(1,p.x/LV.len);ctx.fillStyle='rgba(255,255,255,.18)';rr(bx,48,bw,5,2.5);ctx.fill();ctx.fillStyle='#ff8a2a';rr(bx,48,Math.max(5,bw*fr),5,2.5);ctx.fill();
  ctx.fillStyle='#2f9e44';ctx.beginPath();ctx.arc(bx+bw+2,50.5,6,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='5px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillText(SURV?'💀':lvl>=LEVELS.length-2?'L3':(lvl+2)+'',bx+bw+2,52.5);
@@ -1594,8 +1619,8 @@ function drawMenus(){TQ=[];
   lines([['HO HAS FET!','#7cf29a','bold 20px "Press Start 2P",monospace'],['',''],[ch.n+' és el rei de la rave de les Cotxeres!','#fff','11px "Press Start 2P",monospace'],['Temps total: '+t+'   KOs: '+kills,'#ddd','10px "Press Start 2P",monospace'],[score.toLocaleString('ca')+' punts','#ffd23f','14px "Press Start 2P",monospace']],VH*.2+90,28);
  }
 }
-let shopVis=null,howVis=null,duelVis=null,modesVis=null;
-function render(){{const mv=state==='title'&&panel.classList.contains('off');if(mv!==modesVis){modesVis=mv;$('menu').classList.toggle('off',!mv);if(mv){chBadge();rkEl.classList.remove('off')}}}{const hv=state==='select'&&panel.classList.contains('off');if(hv!==howVis){howVis=hv;$('backB').classList.toggle('off',!hv)}}TQ=[];renderScene();present()}
+let shopVis=null,howVis=null,duelVis=null,modesVis=null,pauVis=null;
+function render(){{const v=state==='play';if(v!==pauVis){pauVis=v;$('pauB').classList.toggle('off',!v)}}{const mv=state==='title'&&panel.classList.contains('off');if(mv!==modesVis){modesVis=mv;$('menu').classList.toggle('off',!mv);if(mv){chBadge();rkEl.classList.remove('off')}}}{const hv=state==='select'&&panel.classList.contains('off');if(hv!==howVis){howVis=hv;$('backB').classList.toggle('off',!hv)}}TQ=[];renderScene();present()}
 function renderScene(){if(state==='duel'){const k=1/PIX;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,off.width,off.height);ctx.setTransform(k,0,0,k,0,0);drawDuelScene();return}
 const sv=(state==='select'||state==='clear')&&panel.classList.contains('off');if(sv!==shopVis){shopVis=sv;$('shopB').classList.toggle('off',!sv)}
  const k=1/PIX;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,off.width,off.height);ctx.setTransform(k,0,0,k,0,0);
@@ -1625,6 +1650,7 @@ const sv=(state==='select'||state==='clear')&&panel.classList.contains('off');if
  drawHUD();
  if(p.splash>0)drawSplash();
  if(state!=='play'){drawMenus();drawToast()}
+ if(paused&&state==='play'){ctx.fillStyle='rgba(8,6,22,.55)';ctx.fillRect(0,0,W,VH)}
 }
 let last=performance.now(),acc=0;
 function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();acc-=1000/60}render();requestAnimationFrame(loop)}
