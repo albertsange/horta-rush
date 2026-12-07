@@ -170,6 +170,17 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 </div></div>
 </div>
 <script>
+/* move saved progress from the old address (?i=...) */
+(function(){try{const q=new URLSearchParams(location.search),raw=q.get('i');if(!raw)return;
+ const d=JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g,'+').replace(/_/g,'/')))));
+ const val=u=>{try{const o=JSON.parse(u);return (o.coins|0)+Object.values(o.ch||{}).reduce((a,c)=>a+((c.hp|0)+(c.dmg|0)+(c.cd|0))*100,0)+(o.w||[]).reduce((a,x)=>a+(x|0)*80,0)+(o.wo||[]).length*200+(o.gun|0)*300}catch(e){return 0}};
+ for(const k in d){if(!/^hortarush\.[a-z_]+$/.test(k)||typeof d[k]!=='string')continue;const cur=localStorage.getItem(k);
+  if(k==='hortarush.up'){if(!cur||val(d[k])>val(cur))localStorage.setItem(k,d[k])}
+  else if(k==='hortarush.scores'||k==='hortarush.duels'){try{const a=JSON.parse(cur||'[]'),b=JSON.parse(d[k]);const seen=new Set(a.map(x=>JSON.stringify(x)));for(const x of b)if(!seen.has(JSON.stringify(x)))a.push(x);localStorage.setItem(k,JSON.stringify(a.slice(-300)))}catch(e){}}
+  else if(cur==null)localStorage.setItem(k,d[k])}
+ localStorage.setItem('hortarush.moved','1');history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
+</script>
+<script>
 {
 /* ===== CONFIG: online leaderboard (Supabase). Leave empty to keep scores on this device only. ===== */
 const SB_URL='https://ckcfvpcqaniukvfkopey.supabase.co';
@@ -1118,7 +1129,7 @@ function kindName(k){return k==='coop'?'🪵 Setge en equip':'⚔️ Batalla'}
 function openDuelMenu(kind){kind=kind||'duel';roomKind=kind;showPanel('duel');$('ptitle').textContent=kindName(kind);$('pclose').textContent='Tornar';const b=$('pduel');b.textContent='';
  const big=(t,bg,fg,fn)=>{const c=document.createElement('button');c.className='big';c.style.background=bg;c.style.color=fg;c.textContent=t;c.addEventListener('click',fn);b.appendChild(c);return c};
  if(kind==='coop')big('JUGAR SOL','#8a5a2a','#fff',()=>{selMode='setge';panel.classList.add('off');pmode=null;state=lsGet('hortarush.tuto',0)?'select':'tuto';tutoP=0;tutoNext='select'});
- if(!ONLINE){$('psub').textContent=(kind==='coop'?'Pots jugar sol aquí. ':'')+'El mode en línia només funciona des de la web del joc (albertsange.github.io/horta-rush).';return}
+ if(!ONLINE){$('psub').textContent=(kind==='coop'?'Pots jugar sol aquí. ':'')+'El mode en línia només funciona des de la web del joc (hortarush.github.io).';return}
  $('psub').textContent=kind==='coop'?'Fins a 4 col·legues defensant les Cotxeres junts. Crea una sala i ensenya el QR, o entra amb un codi.':'Tots contra tots, fins a 4 jugadors. Crea una sala i ensenya el QR, o entra amb un codi.';
  big('CREAR SALA (QR)','#ff4fd8','#1a0012',()=>{selMode=kind==='coop'?'chost':'host';panel.classList.add('off');pmode=null;state='select';rkEl.classList.add('off')});
  const lab=document.createElement('p');lab.textContent='O entra amb un codi:';lab.style.margin='16px 0 6px';b.appendChild(lab);
