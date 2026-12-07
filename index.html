@@ -328,7 +328,7 @@ const ET={
  M:{hp:16,spd:1.15,sc:2,pts:800,beh:'melee',boss:'El Primo'},N:{hp:18,spd:.95,sc:1.9,pts:1000,beh:'jbl',boss:'DJ Cani Remix',skin:'D'},J:{hp:5,spd:1.4,sc:1.5,pts:300,beh:'melee',skin:'dejuan'},k:{hp:2,spd:1.7,sc:1.05,pts:80,beh:'melee',skin:'kid',kidT:1},D:{hp:14,spd:.9,sc:1.9,pts:900,beh:'jbl',boss:'DJ Cani'},
  R:{hp:14,spd:1.25,sc:1.9,pts:900,beh:'scoot',boss:'Rei del Patinet'},K:{hp:24,spd:1.2,sc:1.9,pts:1500,beh:'melee',thr:1,boss:'Rei Cani'}};
 const CHARS=[
- {id:'arraner',n:'Arraner',perk:'Lluitador de carrer vestit de negre. Cada cop fa +1 de mal.',sp:'Còctel Molotov',btn:'MOLOTOV',hp:6,spd:2.3,dmgB:1,rangeB:0,cd:420},
+ {id:'arraner',n:'Arraners',perk:'Lluitador de carrer vestit de negre. Cada cop fa +1 de mal.',sp:'Còctel Molotov',btn:'MOLOTOV',hp:6,spd:2.3,dmgB:1,rangeB:0,cd:420},
  {id:'roser',n:'Roser Vallhonesta',perk:'L’alcaldessa del barri. Més dura del que sembla.',sp:'Crida el De Juan',btn:'DE JUAN',hp:7,spd:2.1,dmgB:0,rangeB:0,cd:480},
  {id:'xango',n:'Xangó',perk:'Monitor d’esplai. Té mà amb la canalla i arriba lluny.',sp:'Converteix els canis en nens',btn:'ESPLAI',hp:6,spd:2.3,dmgB:0,rangeB:6,cd:540},
  {id:'reducte',n:'Reducte',perk:'Va amunt i avall en vespa: és el més ràpid.',sp:'Pastilla: entra en fúria',btn:'FÚRIA',hp:6,spd:2.7,dmgB:0,rangeB:0,cd:600},
@@ -1042,7 +1042,7 @@ async function fetchBoardNet(t){
 }
 let runId='',lastSaved=0;
 const RKEY='hortarush.runs';
-function fname(f){return String(f||'').split('#')[0].replace(/^[SZ]\|/,'')}
+function fname(f){const n=String(f||'').split('#')[0].replace(/^[SZ]\|/,'');return n==='Arraner'?'Arraners':n}
 function isS(f){return fmode(f)!==''}
 function ftag(){return(SURV?'S|':SETGE?'Z|':'')+ch.n+'#'+runId+(SETGE&&zTeam.length?'~'+zTeam.join(','):'')+(DIFF?'!'+'hx'[DIFF-1]:'')}
 let zFilt='';function fteam(f){const m=/~([^!]*)/.exec(String(f||''));return m&&m[1]?m[1].split(','):null}
