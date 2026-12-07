@@ -383,7 +383,7 @@ function update(){
  tick++;
  if(state==='duel'){updateDuel();aP=tP=sP=0;return}
  if(state!=='play'){endT++;aP=tP=sP=0;selA+=(selI-selA)*.16;return}
- if(p.splash>0){p.splash--;aP=tP=sP=0;return}
+ if(p.splash>0)p.splash--;
  frames++;runFrames++;
  const wp=WEPS[p.wi],pw=p.pow>0;
  let mx=jx+(keys.r-keys.l),my=jy+(keys.d-keys.u);const mm=Math.hypot(mx,my);if(mm>1){mx/=mm;my/=mm}
@@ -1445,12 +1445,12 @@ function drawHUD(){
   outlined(banner.s,W/2,y,banner.s2?'#ffd23f':'#fff','bold 13px "Press Start 2P",monospace');if(banner.s2)outlined(banner.s2,W/2,y+20,'#fff','10px "Press Start 2P",monospace');ctx.globalAlpha=1}
  if(state==='play')drawToast();
 }
-function drawSplash(){TQ=[];
- const t=95-p.splash,a=Math.min(1,t/10,p.splash/12);ctx.globalAlpha=a;
- const g=ctx.createRadialGradient(W/2,VH*.42,10,W/2,VH*.42,VH*.6);g.addColorStop(0,'rgba(255,220,90,.95)');g.addColorStop(1,'rgba(40,90,40,.95)');ctx.fillStyle=g;ctx.fillRect(0,0,W,VH);
- ctx.save();ctx.translate(W/2,VH*.42);ctx.rotate(Math.sin(t/6)*.06);for(let i=0;i<16;i++){ctx.rotate(Math.PI/8);ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-30,-VH);ctx.lineTo(30,-VH);ctx.fill()}ctx.restore();
- const sc=Math.min(1,t/12);ctx.save();ctx.translate(W/2,VH*.42+Math.min(W-40,VH*.5)/2-4);birra(sc*3.6);ctx.restore();
- ctx.textAlign='center';outlined('HORTENCA!',W/2,VH*.42+Math.min(W-40,VH*.5)/2+60,'#fff','bold 24px "Press Start 2P",monospace');outlined('Cervesa de barri: doble de mal i invencible!',W/2,VH*.42+Math.min(W-40,VH*.5)/2+90,'#fff','10px "Press Start 2P",monospace');
+function drawSplash(){
+ const t=95-p.splash,a=Math.min(1,t/10,p.splash/18)*.85;ctx.globalAlpha=a;
+ const g=ctx.createRadialGradient(W-62,Math.min(GT-20,VH*.55)-100,10,W-62,Math.min(GT-20,VH*.55)-100,VH*.45);g.addColorStop(0,'rgba(255,220,90,.55)');g.addColorStop(1,'rgba(255,220,90,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,VH);
+ ctx.save();ctx.translate(W-62,Math.min(GT-20,VH*.55)-100);ctx.rotate(Math.sin(t/6)*.06);for(let i=0;i<16;i++){ctx.rotate(Math.PI/8);ctx.fillStyle='rgba(255,255,255,.07)';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-30,-VH);ctx.lineTo(30,-VH);ctx.fill()}ctx.restore();
+ const sc=Math.min(1,t/12),by=Math.min(GT-20,VH*.55),bx=W-62+Math.max(0,12-t)*8;ctx.save();ctx.translate(bx,by);ctx.rotate(Math.sin(t/8)*.08);birra(2.4*(.6+.4*sc));ctx.restore();
+ ctx.textAlign='center';const ty=Math.min(250,GT*.55);outlined('HORTENCA!',W/2-30,ty,'#fff','bold 20px "Press Start 2P",monospace');outlined('Doble de mal i invencible!',W/2-30,ty+24,'#ffe680','9px "Press Start 2P",monospace');
  ctx.globalAlpha=1;
 }
 function lines(arr,y,gap){ctx.textAlign='center';for(const l of arr){if(l[0])outlined(l[0],W/2,y,l[1],l[2]);y+=gap}}
