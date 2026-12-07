@@ -343,7 +343,7 @@ const LEVELS=[
  {n:'Plaça Castelao',th:'castelao',len:1800,bar:430,waves:[[260,'bb'],[600,'bpb',1],[880,'pj',0,0],[1160,'sbjb',1],[1420,'pp',0,0],[1680,'Mpjb',1]],ev:['mossos','sardanes'],plats:[{x0:780,x1:1500,h:104}],lad:[{x:802,p:0},{x:1478,p:0}],gates:[{x:1560}],btns:[{x:1400,y:20,f:0,g:0}],keys:[]},
  {n:'Estació de Mundet',th:'station',len:1300,waves:[[200,'bsj',1],[450,'pj',0,0],[960,'pjs',1],[1080,'Kbj']],ev:['correfoc','mossos'],plats:[{x0:250,x1:750,h:100}],lad:[{x:272,p:0},{x:728,p:0}],gates:[{x:860}],btns:[{x:690,y:20,f:0,g:0}],keys:[]},
  {n:'Cotxeres d’Horta: la rave',th:'cotxeres',len:1100,waves:[],ev:[],plats:[],lad:[],gates:[],btns:[],keys:[],final:1}];
-const EVN={gegants:['ELS GEGANTS!','El Bandoler i la Bugadera'],correfoc:['CORREFOC!','Compte amb les espurnes'],sardanes:['BALLADA DE SARDANES!','Els canis no s’hi poden resistir'],mossos:['ELS MOSSOS!','No peguis ningú davant seu']};
+const EVN={gegants:['ELS GEGANTS!','El Bandoler i la Bugadera'],correfoc:['CORREFOC!','Compte amb les espurnes'],sardanes:['BALLADA DE SARDANES!','Els canis no s’hi poden resistir'],mossos:['ELS MOSSOS!','Reparteixen porrades a tothom: canis i tu!']};
 const TAUNTS=['Ei!','Què dius?','Tens un piti?','Vine aquí!','Aquest és el nostre barri!','Què mires?','Ets de Sant Genís?'];
 const KOS=['KO!','Adéu!','Fora de combat!','A terra!','Bona nit!'];
 const DJLINES=['Poder crosta!','Deixeu en pau a la Roser!','Poder crosta!','Deixeu en pau a la Roser!'];
@@ -707,8 +707,14 @@ function updateEvent(){
  if(T==='sardanes'){for(const e of enemies)if(!e.dead&&!e.gone){e.stun=Math.max(e.stun,e.boss?(ev.t%3===0?1:0):2);e.dance=1;e.wind=0}
   if(ev.t>ev.dur)ev=null;return}
  if(T==='mossos'){if(ev.t<ev.dur){ev.vx+=(ev.stop-ev.vx)*.05}else ev.vx+=4;
-  if(ev.t===50){ev.ag=[{x:ev.stop-50,y:30},{x:ev.stop-20,y:70}];say(ev.stop-40,GT-30,'Alto! Mossos d’Esquadra!','#9fc8ff',true)}
-  if(ev.t>50&&ev.t<ev.dur)for(const e of enemies)if(!e.dead&&!e.gone&&!e.boss&&!e.flee&&!e.cl){e.flee=e.x<camX+W/2?-1:1;say(e.x,sy(e)-66,'Pies!','#ffcf9a')}
+  if(ev.t===50){ev.ag=[{x:ev.stop-50,y:30,cd:30,atk:0,walk:0,face:-1},{x:ev.stop-20,y:70,cd:60,atk:0,walk:0,face:-1}];say(ev.stop-40,GT-30,'Alto! Mossos d’Esquadra!','#9fc8ff',true)}
+  if(ev.t>50&&ev.t<ev.dur)for(const a of ev.ag){if(a.cd>0)a.cd--;if(a.atk>0)a.atk--;
+   let T=null,bd=1e9;for(const e of enemies){if(e.dead||e.gone||e.cl||fo(e)>=0||e.x<camX-10||e.x>camX+W+10)continue;const d=Math.abs(e.x-a.x)+Math.abs(e.y-a.y);if(d<bd){bd=d;T=e}}
+   if(!p.down&&!p.cl&&fo(p)<0){const d=Math.abs(p.x-a.x)+Math.abs(p.y-a.y);if(d<bd){bd=d;T=p}}
+   if(!T)continue;a.face=T.x>a.x?1:-1;const tx=T.x-a.face*22,dx=tx-a.x,dy=T.y-a.y,m=Math.hypot(dx,dy);if(m>3&&a.atk<=6){a.x+=dx/m*1.7;a.y+=dy/m*1.2;a.walk+=.3}a.x=Math.max(camX+10,Math.min(camX+W-10,a.x));a.y=Math.max(4,Math.min(BAND-4,a.y));
+   if(a.cd<=0&&Math.abs(T.x-a.x)<30&&Math.abs(T.y-a.y)<12){a.cd=58;a.atk=14;tone(180,.08,'square',.05);
+    if(T===p){if(p.inv<=0&&p.pow<=0){hurtPlayer(1,a.x);say(a.x,GT+a.y-70,['Circulant!','Documentació!','A comissaria!'][(Math.random()*3)|0],'#9fc8ff')}}
+    else{damage(T,T.boss?1:2,a.face,'x');if(!T.dead){T.stun=Math.max(T.stun|0,25);T.wind=0}burst(T.x,sy(T)-30,'#9fc8ff',8,2);if(Math.random()<.4)say(a.x,GT+a.y-70,['Quiet aquí!','Porra!','Cap a la paret!'][(Math.random()*3)|0],'#9fc8ff')}}}
   if(ev.t>=ev.dur)ev.ag=[];
   if(ev.vx>camX+W+160&&ev.t>ev.dur)ev=null;return}
 }
@@ -1894,7 +1900,7 @@ function drawEventEnts(list){
    ctx.fillStyle='#9fc8ff';ctx.fillRect(x+18,y-40,26,12);ctx.fillStyle='#fff';ctx.font='6px "Press Start 2P",monospace';ctx.textAlign='center';ctx.fillText('MOSSOS',x-10,y-30);
    ctx.fillStyle='#111';ctx.beginPath();ctx.arc(x-30,y-3,7,0,7);ctx.arc(x+30,y-3,7,0,7);ctx.fill();const on=(tick>>3)%2;ctx.fillStyle=on?'#3a7bff':'#1a2a5a';ctx.fillRect(x-14,y-50,12,6);ctx.fillStyle=on?'#5a1010':'#ff3030';ctx.fillRect(x+2,y-50,12,6);
    if(on){const gl=ctx.createRadialGradient(x-8,y-48,2,x-8,y-48,60);gl.addColorStop(0,'rgba(60,120,255,.35)');gl.addColorStop(1,'rgba(60,120,255,0)');ctx.fillStyle=gl;ctx.fillRect(x-70,y-110,120,120)}}});
-  for(const a of ev.ag)list.push({y:GT+a.y,d:()=>{shadow(a.x,GT+a.y,12);ctx.save();ctx.translate(a.x,GT+a.y);ctx.scale(p.x<a.x?-1.5:1.5,1.5);human(SKIN.mosso,0,2.3,null,false);ctx.restore()}})}
+  for(const a of ev.ag)list.push({y:GT+a.y,d:()=>{shadow(a.x,GT+a.y,12);ctx.save();ctx.translate(a.x,GT+a.y);ctx.scale((a.face||(p.x<a.x?-1:1))*1.5,1.5);human(SKIN.mosso,Math.sin(a.walk||0)*2.5,a.atk>0?-1.1+(14-a.atk)/14*3.2:.45,()=>{ctx.fillStyle='#111';ctx.fillRect(-1.5,-13,3,13);ctx.fillStyle='#444';ctx.fillRect(-2.5,-3,5,2)},false);ctx.restore()}})}
 }
 function drawItem(it){
  const x=it.x,y=base(it)+it.y-10+Math.sin(tick/10+it.x)*2;if(!inView(x-20,x+20))return;shadow(x,base(it)+it.y,8);
