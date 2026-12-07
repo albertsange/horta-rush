@@ -335,7 +335,7 @@ const CHARS=[
  {id:'horteres',n:'Horteres',perk:'Organitzades i fortes: +1 de mal als caps finals.',sp:'Punt lila: aturen les agressions i els canis no poden pegar',btn:'LILA',hp:6,spd:2.3,dmgB:0,rangeB:0,cd:540},
  {id:'queixal',n:'Queixal',perk:'Perroflauta zen: a vegades els cops ni li arriben.',sp:'Fumar-se un porro',btn:'PORRO',hp:6,spd:2.2,dmgB:0,rangeB:0,cd:540},
  {id:'sanfran',n:'Sanfran',perk:'Escolta. Sempre a punt: recupera vida amb el temps.',sp:'Ritual sectari de Baden-Powell',btn:'SECTA',hp:6,spd:2.3,dmgB:0,rangeB:2,cd:480},
- {id:'castell',n:'Colla Castellera',perk:'Força, equilibri, valor i seny. Té un cor més que els altres.',sp:'Fan un pilar i cauen sobre els canis',btn:'PILAR',hp:7,spd:2.1,dmgB:0,rangeB:0,cd:540}];
+ {id:'castell',n:'Colla Castellera',perk:'Bugaderes! Xip xap! Té un cor més que els altres.',sp:'Fan un pilar i cauen sobre els canis',btn:'PILAR',hp:7,spd:2.1,dmgB:0,rangeB:0,cd:540}];
 const PB=40;
 const LEVELS=[
  {n:'El pis de festes',th:'flat',len:1300,waves:[[220,'b'],[560,'bb'],[860,'bbs',1],[1150,'pb',1]],ev:[],plats:[],lad:[],gates:[{x:1080}],btns:[{x:960,y:24,f:-1,g:0}],keys:[]},
@@ -482,7 +482,7 @@ function drawPilar(q){const X=q.x,Y=GT+q.y;const fall=q.t>q.fallAt?Math.min(1,(q
  ctx.restore();ctx.globalAlpha=1}
 function special(){
  if(p.spCd>0)return;prog('special',1);
- if(ch.id==='castell'){if(fo(p)>=0||p.cl){say(p.x,sy(p)-60,'Aquí no hi cap el pilar!','#ffcf9a');return}const h=Math.random()<.5?2:3;pilars.push(makePilar(p.x+p.face*28,p.y,p.face,h,1));p.spCd=p.cdMax;say(p.x,sy(p)-80,'Força, equilibri, valor i seny!','#7cf29a',true);return}
+ if(ch.id==='castell'){if(fo(p)>=0||p.cl){say(p.x,sy(p)-60,'Aquí no hi cap el pilar!','#ffcf9a');return}const h=Math.random()<.5?2:3;pilars.push(makePilar(p.x+p.face*28,p.y,p.face,h,1));p.spCd=p.cdMax;say(p.x,sy(p)-80,'Bugaderes! Xip xap!','#7cf29a',true);return}
  if(ch.id==='arraner'){projs.push({k:'molo',x:p.x+p.face*14,y:p.y,f:fo(p),z:34,vx:p.face*4.4,vz:4,rot:0,life:200});p.spCd=p.cdMax;sfx.thr()}
  else if(ch.id==='cadiraire'){projs.push({k:'chair',x:p.x+p.face*14,y:p.y,f:fo(p),z:26,vx:p.face*6.5,vz:0,rot:0,life:120,face:p.face,hs:new Set()});p.spCd=p.cdMax;sfx.thr()}
  else if(ch.id==='xango'){const on=enemies.filter(e=>!e.dead&&!e.gone&&Math.abs(e.x-p.x)<190);for(const e of on){if(e.boss)e.kidT=360;else{e.kid=1;e.hp=Math.min(e.hp,2);e.spd*=.85;e.wind=0}burst(e.x,sy(e)-30,['#ffd23f','#4ad7ff','#ff8a2a','#7cf29a'][(Math.random()*4)|0],16,3);say(e.x,sy(e)-60,['Vull un gelat!','Mama!','Anem a colònies?','Juguem a pilla-pilla?'][(Math.random()*4)|0],'#4ad7ff')}
@@ -1264,7 +1264,7 @@ function duelSpecial(){if(p.spCd>0)return;const n=nearestOpp();p.spCd=p.cdMax;co
  else if(ch.id==='reducte'){p.fury=300;tone(70,.6,'sawtooth',.08,-30);sayS('PASTILLA! GRRRR!')}
  else if(ch.id==='horteres'){for(const o of aliveOpps())sendHit(o,{d:0,st:'nohit',t:240});femT=90;net.send('fx',{k:'fem'});sayS('Juntes som més fortes!')}
  else if(ch.id==='queixal'){clouds.push({x:p.x,y:p.y,r:12,max:140,t:300,seed:Math.random()*100});net.send('fx',{k:'smoke',x:p.x,y:p.y});for(const o of aliveOpps())if(near(o,140,40))sendHit(o,{d:0,st:'stun',t:110});sayS('Bona vibra, tio...')}
- else if(ch.id==='castell'){const h=Math.random()<.5?2:3;pilars.push(makePilar(p.x+p.face*28,p.y,p.face,h,1));net.send('fx',{k:'pil',x:Math.round(p.x+p.face*28),y:Math.round(p.y),f:p.face,h});sayS('Força, equilibri, valor i seny!')}
+ else if(ch.id==='castell'){const h=Math.random()<.5?2:3;pilars.push(makePilar(p.x+p.face*28,p.y,p.face,h,1));net.send('fx',{k:'pil',x:Math.round(p.x+p.face*28),y:Math.round(p.y),f:p.face,h});sayS('Bugaderes! Xip xap!')}
  else if(ch.id==='sanfran'){if(n){warns.push({x:n.x,y:n.y,t:45,mine:1});net.send('fx',{k:'warn',x:n.x,y:n.y})}emb=60;sayS('Uniu-vos a la secta!')}}
 function updateDuel(){const D=duel;if(!D)return;frames++;lobbyTick();
  const now=performance.now();for(const o of opps())if(!o.left&&now-(o.last||now)>12000){o.left=1;checkBattleWin()}
