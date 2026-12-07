@@ -660,7 +660,7 @@ function update(){
   else if(it.k==='coin'){ctx.fillStyle='#d4a52a';ctx.beginPath();ctx.ellipse(0,0,6*Math.abs(Math.cos(tick/12+it.x)),6,0,0,7);ctx.fill();ctx.fillStyle='#ffe066';ctx.beginPath();ctx.ellipse(0,0,4*Math.abs(Math.cos(tick/12+it.x)),4,0,0,7);ctx.fill()}
  else if(it.k==='pet'){ctx.scale(1.4,1.4);for(let k=-1;k<=1;k++){ctx.fillStyle='#c8202a';ctx.fillRect(k*4-1.5,-8,3,10);ctx.fillStyle='#f2c14e';ctx.fillRect(k*4-1.5,-8,3,2)}}
  else if(it.k==='key'){p.keys.add(it.g);banner={s:'CLAU!',s2:'Ara pots obrir la porta',t:120}}
-  else if(it.k==='coin'){UP.coins+=it.v;p.coinsRun+=it.v;saveUP();tone(1320,.06,'square',.03);say(it.x,base(it)+it.y-30,'+'+it.v+' 🪙','#ffd23f')}
+  else if(it.k==='coin'){p.cash=(p.cash|0)+it.v;p.coinsRun+=it.v;tone(1320,.06,'square',.03);say(it.x,base(it)+it.y-30,'+'+it.v+' 💶','#ffd23f')}
   else if(it.k==='pet'){p.pet+=3;p.owned.add(6);say(it.x,base(it)+it.y-40,'+3 petards','#ff8a2a')}
   else if(it.k==='wep'){const isNew=!p.owned.has(it.wi);p.owned.add(it.wi);if(it.wi===5)p.water=p.wcap;if(WEPS[it.wi].k==='m'&&it.wi>p.wi||isNew&&WEPS[it.wi].k!=='m')p.wi=it.wi;if(isNew){sfx.wep();banner={s:'ARMA NOVA',s2:WEPS[it.wi].n+(WEPS[it.wi].k!=='m'?' · tria-la a dalt':''),t:150};burst(p.x,sy(p)-30,'#ffd23f',18,3)}}}
   else if(it.k==='coin'&&sameF(p,it)&&Math.abs(p.x-it.x)<70&&Math.abs(p.y-it.y)<40){it.x+=(p.x-it.x)*.15;it.y+=(p.y-it.y)*.15}}
@@ -788,8 +788,8 @@ function updateEvent(){
   if(ev.t>=ev.dur)ev.ag=[];
   if(ev.vx>camX+W+160&&ev.t>ev.dur)ev=null;return}
 }
-function levelClear(){if(lvl===0&&!SETGE&&!SURV&&!lsGet('hortarush.i_shop',0))setTimeout(()=>{if(state==='clear'&&!pmode){lsSet('hortarush.i_shop',1);infoPop('🪙 LA BOTIGA',['Amb les **monedes** que guanyes tombant canis i passant nivells pots comprar **armes noves**, més **vida**, més **força** i un **especial** més ràpid.','Ara mateix comences només amb el got. Toca el botó groc **BOTIGA** abans de passar al següent nivell!','Tot el que compres és per sempre.'],[()=>{ctx.scale(1.4,1.4);drawWeapon(1)},()=>{ctx.scale(1.4,1.4);drawWeapon(2)},()=>{ctx.scale(1.1,1.1);drawWeapon(4)},()=>{ctx.scale(.9,.9);drawWeapon(10)}],null,'ENTESOS!')}},1100);
- const coinB=10+(p.hitLv?0:10);UP.coins+=coinB;p.coinsRun+=coinB;saveUP();prog('level',lvl+1);prog('cls_'+ch.id,lvl+1);if(!p.hitLv)prog('nohit',1);
+function levelClear(){if(lvl===0&&!SETGE&&!SURV&&!lsGet('hortarush.i_shop',0))setTimeout(()=>{if(state==='clear'&&!pmode){lsSet('hortarush.i_shop',1);infoPop('💶 LA BOTIGA',['Durant la partida guanyes **💶 diners** tombant canis i passant nivells. Amb ells compres **armes**, **vida**, **força** o un **especial** més ràpid.','Toca el botó groc **BOTIGA** abans de passar al següent nivell!','Ull: el que compres aquí **només dura aquesta partida**. Les **🪙 monedes** per sempre les guanyes en acabar la partida i es gasten a la botiga del menú.'],[()=>{ctx.scale(1.4,1.4);drawWeapon(1)},()=>{ctx.scale(1.4,1.4);drawWeapon(2)},()=>{ctx.scale(1.1,1.1);drawWeapon(4)},()=>{ctx.scale(.9,.9);drawWeapon(10)}],null,'ENTESOS!')}},1100);
+ const coinB=15+(p.hitLv?0:15);p.cash=(p.cash|0)+coinB;p.coinsRun+=coinB;prog('level',lvl+1);prog('cls_'+ch.id,lvl+1);if(!p.hitLv)prog('nohit',1);
  const secs=Math.floor(frames/60),par=Math.round(LV.len/12),fast=Math.max(0,par-secs)*(40+lvl*6),bonus=300+p.hp*120+fast+(p.hitLv?0:2000);
  lvStats={...lvStats,ko:kills-lvStats.kills,secs,fast,par,bonus,pts:score-lvStats.score,nohit:!p.hitLv,coins:coinB};
  sfx.win();ctlEl.classList.add('off');
@@ -797,7 +797,7 @@ function levelClear(){if(lvl===0&&!SETGE&&!SURV&&!lsGet('hortarush.i_shop',0))se
  confetti();
 }
 let conf=[];function confetti(){conf=[];for(let i=0;i<90;i++)conf.push({x:Math.random()*W,y:-Math.random()*VH,vy:1+Math.random()*2,vx:(Math.random()*2-1)*.6,r:Math.random()*6,c:['#fcdd09','#da121a','#2e8b4a','#ffffff','#4d7cff'][i%5]})}
-function endGame(won){state=won?'win':'dead';endT=0;ctlEl.classList.add('off');if(won)prog('win',1);prog('games',1);const rec={name:myName||'Anònim',score,level:modeLv(),fighter:ftag()};const sp=saveScore(rec);setTimeout(()=>openEnd(won,rec,sp),won?1800:1300)}
+function endGame(won){state=won?'win':'dead';endT=0;ctlEl.classList.add('off');if(won)prog('win',1);prog('games',1);const rec={name:myName||'Anònim',score,level:modeLv(),fighter:ftag()};rec.rw=SETGE?zR*4:Math.max(0,modeLv()-1)*6+Math.floor(score/5000);if(rec.rw>0){UP.coins+=rec.rw;saveUP()}const sp=saveScore(rec);setTimeout(()=>openEnd(won,rec,sp),won?1800:1300)}
 
 /* ===== reptes diaris, medalles, nit eterna, compartir ===== */
 let SURV=0,survN=0,survT=0;
@@ -1162,7 +1162,7 @@ function icon(fn){const c=document.createElement('canvas');c.width=c.height=48;c
 const ICON={hp:()=>heart(0,-14,true,2.4),dmg:()=>{ctx.scale(1.6,1.6);ctx.translate(-2,8);ctx.rotate(.4);drawWeapon(1);ctx.rotate(-.8);ctx.translate(6,0);drawWeapon(2)},cd:()=>{ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(4,-18);ctx.lineTo(-10,2);ctx.lineTo(0,2);ctx.lineTo(-4,18);ctx.lineTo(10,-4);ctx.lineTo(0,-4);ctx.closePath();ctx.fill()},
  w:i=>()=>{ctx.translate(0,12);ctx.rotate(.5);const sc=i===3||i===4?1.05:1.6;ctx.scale(sc,sc);drawWeapon(i)},tank:()=>{ctx.fillStyle='#4ad7ff';ctx.beginPath();ctx.moveTo(0,-18);ctx.quadraticCurveTo(14,2,0,14);ctx.quadraticCurveTo(-14,2,0,-18);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(-5,-2,3,8)},
  pet:()=>{ctx.scale(1.6,1.6);for(let k=-1;k<=1;k++){ctx.fillStyle='#c8202a';ctx.fillRect(k*5-2,-9,4,13);ctx.fillStyle='#f2c14e';ctx.fillRect(k*5-2,-9,4,2.5)}}};
-function renderShop(){const box=$('pshop');box.textContent='';const c=shopChar(),u=chUp(c.id);$('psub').textContent='Guanyes monedes tombant canis i acabant nivells. Les millores són per sempre.';
+function renderShop(){if(state==='clear'&&p&&!SETGE&&!SURV)return renderRunShop();const box=$('pshop');box.textContent='';const c=shopChar(),u=chUp(c.id);$('psub').textContent='🪙 Monedes: les guanyes en acabar cada partida i amb reptes i medalles. Aquí les millores són per sempre.';
  const cb=document.createElement('div');cb.id='coinbig';cb.textContent='🪙 '+UP.coins+' monedes';box.appendChild(cb);
  const row=(ic,title,desc,lvl,max,cost,buy)=>{const r=document.createElement('div');r.className='row';const t=document.createElement('div');const b=document.createElement('b');b.textContent=title;const sm=document.createElement('small');sm.textContent=desc+(max>1?' · nivell '+lvl+'/'+max:'');t.append(b,sm);
   const bt=document.createElement('button');if(lvl>=max){bt.textContent='FET ✓';bt.disabled=true}else{bt.textContent=cost+' 🪙';bt.disabled=UP.coins<cost;bt.addEventListener('click',()=>{if(UP.coins<cost)return;UP.coins-=cost;buy();saveUP();prog('buy',1);liveUp();sfx.wep();renderShop()})}r.append(icon(ic),t,bt);box.appendChild(r)};
@@ -1177,6 +1177,22 @@ function renderShop(){const box=$('pshop');box.textContent='';const c=shopChar()
  if(UP.gun)row(ICON.tank,'Dipòsit gran','Hi cap més aigua a la pistola',UP.gun-1,1,150,()=>UP.gun=2);
  row(ICON.pet,'+5 Petards',(state==='clear'?'Per al següent nivell':'Per a la propera partida (ara: '+UP.pet+')'),UP.pet>=30?1:0,1,30,()=>UP.pet=Math.min(30,UP.pet+5));
 }
+const RSW={1:20,2:40,3:70,4:110,7:55,8:80,9:90,10:105};
+function renderRunShop(){const box=$('pshop');box.textContent='';$('psub').textContent='💶 Diners de la partida: només serveixen ara i el que compris només dura aquesta partida. Les 🪙 monedes per sempre es gasten a la botiga del menú.';
+ const cb=document.createElement('div');cb.id='coinbig';cb.textContent='💶 '+(p.cash|0)+' diners';box.appendChild(cb);const R=p.rbuy||(p.rbuy={hp:0,dmg:0,cd:0});
+ const row=(ic,title,desc,lvl,max,cost,buy,off)=>{const r=document.createElement('div');r.className='row';const t=document.createElement('div');const b=document.createElement('b');b.textContent=title;const sm=document.createElement('small');sm.textContent=desc+(max>1?' · '+lvl+'/'+max:'');t.append(b,sm);
+  const bt=document.createElement('button');if(lvl>=max){bt.textContent='FET ✓';bt.disabled=true}else{bt.textContent=cost+' 💶';bt.disabled=(p.cash|0)<cost||!!off;bt.addEventListener('click',()=>{if((p.cash|0)<cost)return;p.cash-=cost;buy();prog('buy',1);sfx.wep();renderRunShop()})}r.append(icon(ic),t,bt);box.appendChild(r)};
+ const h=x=>{const e=document.createElement('h3');e.textContent=x;box.appendChild(e)};
+ h('Per aquesta partida');
+ row(ICON.hp,'Bocata','Et cura tota la vida',0,1,30,()=>{p.hp=p.max},p.hp>=p.max);
+ row(ICON.hp,'+1 Vida','Un cor més fins que acabi la partida',R.hp,3,50+R.hp*40,()=>{R.hp++;p.max++;p.hp++});
+ row(ICON.dmg,'+1 Força','Peguen més fort',R.dmg,2,70+R.dmg*50,()=>{R.dmg++;p.dmgUp=(p.dmgUp|0)+1});
+ row(ICON.cd,'Especial ràpid','L’especial es recarrega abans',R.cd,2,45+R.cd*35,()=>{R.cd++;p.cdMax=Math.round(p.cdMax*.85)});
+ h('Armes per aquesta partida');
+ for(const i of MELEE){if(i>0&&!p.owned.has(i))row(ICON.w(i),WEPS[i].n,WDESC[i],0,1,RSW[i]||60,()=>{p.owned.add(i);p.wi=i})}
+ if(!p.owned.has(5))row(ICON.w(5),'Pistola d’aigua','Dispara de lluny',0,1,100,()=>{p.owned.add(5);p.water=p.wcap;p.wi=5});
+ row(ICON.pet,'+5 Petards','Ara: '+(p.pet|0),0,1,25,()=>{p.pet=(p.pet|0)+5;p.owned.add(6)});
+ if(p.owned.size>=MELEE.length+1){const e=document.createElement('small');e.textContent='Ja tens totes les armes.';box.appendChild(e)}}
 function liveUp(){if(state!=='clear'||!p||SETGE||SURV)return;const u=chUp(ch.id),mx=ch.hp+u.hp;if(mx>p.max){p.hp+=mx-p.max;p.max=mx}p.dmgUp=u.dmg;p.cdMax=Math.round(ch.cd*(1-.18*u.cd));p.wcap=UP.gun>=2?90:60;for(const i of UP.wo)if(!p.owned.has(i)){p.owned.add(i);if(WEPS[p.wi].k==='m')p.wi=i}if(UP.gun>=1&&!p.owned.has(5)){p.owned.add(5);p.water=p.wcap}if(UP.pet>0){p.pet=(p.pet|0)+UP.pet;UP.pet=0;p.owned.add(6);saveUP()}}
 function renderDiff(){const b=$('pdiff');b.textContent='';const t=document.createElement('p');t.textContent='Dificultat:';b.appendChild(t);const r=document.createElement('div');r.className='dr';b.appendChild(r);
  const info=document.createElement('small');const desc=['Com sempre. Bo per començar.','Canis més llestos i forts que t’envolten. Punts ×1,5.','Només per als més durs: sense curar-se entre nivells. Punts ×2.','La més bèstia: canis en manada, pegant més fort i quasi sense menjar. Punts ×2,6.'];
@@ -1196,7 +1212,7 @@ function openName(next){nameNext=next;showPanel('name');renderDiff();$('ptitle')
 function openBoard(){showPanel('board');$('ptitle').textContent='Rànquing';$('psub').textContent=myName?'Jugues com a '+myName+'.':'';$('pclose').textContent='Tancar';renderList()}
 async function openEnd(won,rec,sp){
  showPanel('end');lastRec=rec;$('ptitle').textContent=SETGE?'Fi del Setge':SURV===2?'🏆 Fi de la Pròrroga':SURV?'Fi de la Nit eterna':won?'Has guanyat la rave!':'T’han tombat!';$('psub').textContent=rec.name+' · '+fname(rec.fighter)+(SETGE?' · ronda '+rec.level+(zTeam.length?' · 👥 en equip':' · 👤 sol'):SURV===2?' · pròrroga onada '+(rec.level-LEVELS.length):SURV?' · onada '+rec.level:' · nivell '+rec.level);$('pclose').textContent='Tornar a jugar';
- const big=$('pbig');big.textContent='';const sc=document.createElement('div');sc.className='sc';sc.textContent=rec.score.toLocaleString('ca')+' pts';const ti=document.createElement('span');ti.className='ti';ti.textContent=tier(rec.score);big.append(sc,ti);{const sb=document.createElement('button');sb.className='shr';sb.textContent='📤 COMPARTIR';sb.addEventListener('click',()=>shareScore(rec,won));big.appendChild(sb)}if(!SETGE&&ONLINE){const rb=document.createElement('button');rb.className='shr';rb.style.background='#ff4fd8';rb.style.color='#1a0012';rb.style.marginLeft='6px';rb.textContent='⚔️ REPTA ALGÚ';rb.addEventListener('click',()=>{panel.classList.add('off');pmode=null;state='title';p=null;reptar()});big.appendChild(rb)}
+ const big=$('pbig');big.textContent='';const sc=document.createElement('div');sc.className='sc';sc.textContent=rec.score.toLocaleString('ca')+' pts';const ti=document.createElement('span');ti.className='ti';ti.textContent=tier(rec.score);big.append(sc,ti);if(rec.rw>0){const ex=document.createElement('div');ex.className='ex';ex.style.color='#ffd23f';ex.textContent='🪙 +'+rec.rw+' monedes per a la botiga del menú';big.appendChild(ex)}{const sb=document.createElement('button');sb.className='shr';sb.textContent='📤 COMPARTIR';sb.addEventListener('click',()=>shareScore(rec,won));big.appendChild(sb)}if(!SETGE&&ONLINE){const rb=document.createElement('button');rb.className='shr';rb.style.background='#ff4fd8';rb.style.color='#1a0012';rb.style.marginLeft='6px';rb.textContent='⚔️ REPTA ALGÚ';rb.addEventListener('click',()=>{panel.classList.add('off');pmode=null;state='title';p=null;reptar()});big.appendChild(rb)}
  if(passed.size){const ex=document.createElement('div');ex.className='ex';ex.style.color='#cfcfe0';ex.textContent='Has superat '+passed.size+' jugador'+(passed.size>1?'s':'')+' en aquesta partida';big.appendChild(ex)}
  tab=SETGE?'z':'a';syncTabs();const ok=await sp;if(rec.pb&&rec.score>0){const ex=document.createElement('div');ex.className='ex';ex.textContent='🔥 Nou rècord personal!';big.appendChild(ex)}
  if(ok===false&&SB_URL&&rec.score>0){const ex=document.createElement('div');ex.className='ex';ex.style.color='#ff9a9a';ex.textContent='No s’ha pogut enviar al rànquing en línia. S’ha desat en aquest mòbil.';big.appendChild(ex)}
@@ -1221,6 +1237,7 @@ let net=null,duel=null,coop=null,lobby=null,selMode='run',duelRoom=null,roomKind
 const MYID=Math.random().toString(36).slice(2,10);
 const DUEL_LV={n:'Rave a les Cotxeres',th:'cotxeres',len:W*2,waves:[],ev:[],plats:[{x0:30,x1:230,h:104},{x0:300,x1:420,h:140},{x0:490,x1:690,h:104}],lad:[{x:52,p:0},{x:208,p:0},{x:360,p:1},{x:512,p:2},{x:668,p:2}],gates:[],btns:[],keys:[],duel:1};
 const DSPX=[110,610,270,450],DLIVES=3,ZONE_T=7200;
+const DWPN=[1,2,3,4,7,8,9,10],DW={1:[2,20],2:[1,10],3:[3,28],4:[3,26],7:[2,22],8:[1,11],9:[2,24],10:[2,20]};let duelWi=(()=>{try{const v=+JSON.parse(localStorage.getItem('hortarush.dwi')||'1');return DWPN.includes(v)?v:1}catch(e){return 1}})();
 const ONLINE=!!(SB_URL&&SB_KEY)&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname);
 const SLOTC=['#7cf29a','#ff9aef','#9fd8ff','#ffd23f'],SPX=[70,290,130,230],SPY=[40,80,85,35];
 function netConnect(room,kind,onOpen,onMsg){const url=SB_URL.replace(/^https:/,'wss:').replace(/\/$/,'')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SB_KEY)+'&vsn=1.0.0',topic='realtime:hr-'+kind+'-'+room;let ref=1,ws;
@@ -1262,6 +1279,8 @@ function showLobby(){const L=lobby;showPanel('qr');$('ptitle').textContent=kindN
   const cp=document.createElement('button');cp.className='big';cp.style.background='#ffd23f';cp.textContent='COPIA L’ENLLAÇ';cp.addEventListener('click',()=>{try{navigator.clipboard.writeText(url).then(()=>cp.textContent='COPIAT ✓',()=>cp.textContent='NO S’HA POGUT COPIAR')}catch(e){cp.textContent='NO S’HA POGUT COPIAR'}});
   const cd=document.createElement('p');cd.style.textAlign='center';cd.textContent='Codi: '+L.room;const wa=document.createElement('button');wa.className='big';wa.style.background='#25d366';wa.style.color='#06210f';wa.textContent='📤 ENVIA-LI EL REPTE';wa.addEventListener('click',()=>shareRoom(url));if(reptPend){reptPend=0;b.append(wa,img,cd,lk,cp)}else b.append(img,cd,lk,cp,wa);
   loadQR(e=>{if(e||!window.qrcode){img.alt='No s’ha pogut generar el QR: fes servir l’enllaç';return}const q=qrcode(0,'M');q.addData(url);q.make();img.src=q.createDataURL(6,2)})}
+ if(L.kind==='duel'){const lab=document.createElement('p');lab.style.cssText='margin:12px 0 6px;color:#c9a0ff';lab.textContent='Tria la teva arma: '+WEPS[duelWi].n;b.appendChild(lab);const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:6px';
+  for(const i of DWPN){const bt=document.createElement('button');bt.className='px';bt.style.cssText='min-height:52px;padding:2px;cursor:pointer;background:'+(i===duelWi?'#ffd23f':'#2a2450');const ic=icon(ICON.w(i));ic.style.width='40px';ic.style.height='40px';bt.appendChild(ic);bt.addEventListener('click',()=>{duelWi=i;lsSet('hortarush.dwi',i);tone(700,.05,'square',.04);for(const c of g.children)c.style.background='#2a2450';bt.style.background='#ffd23f';const w=DW[i];lab.textContent='Tria la teva arma: '+WEPS[i].n+' · '+w[0]+' de mal'+(w[1]<=12?' · molt ràpida':w[1]>=26?' · lenta':'')+(i===9?' · atordeix':'')+(WEPS[i].range>=36?' · llarga':'')});g.appendChild(bt)}b.appendChild(g)}
  const list=document.createElement('div');list.style.margin='12px 0';b.appendChild(list);
  let go=null;if(L.host){go=document.createElement('button');go.className='big';go.style.background='#2fa84f';go.style.color='#fff';go.addEventListener('click',()=>{if(L.peers.size<1)return;hostStart()});b.appendChild(go)}
  if(L.host&&ONLINE){const ib=document.createElement('button');ib.className='big';ib.style.background='#2a6fb0';ib.style.color='#fff';ib.textContent='👥 CONVIDA JUGADORS EN LÍNIA';ib.addEventListener('click',()=>openOnline(L.kind,true));b.appendChild(ib)}
@@ -1290,7 +1309,7 @@ function leaveRoom(){leaveNet();lobby=null;duel=null;if(coop)coop=null;selMode='
 function leaveDuel(){leaveRoom()}
 
 /* ===================== BATALLA (tots contra tots, fins a 4) ===================== */
-function newFighter(slot){return{lives:DLIVES,resp:0,wiT:0,x:DSPX[slot],y:SPY[slot],f:-1,face:DSPX[slot]<DUEL_LV.len/2?1:-1,hp:10,max:10,inv:0,atk:0,atkCd:0,hit:0,wi:1,owned:new Set([1]),tob:3,spCd:180,walk:0,kb:0,pow:0,splash:0,fined:0,cl:null,keys:new Set(),combo:0,comboT:0,stun:0,fury:0,dmgUp:0,cdMax:Math.round(ch.cd*.8),wcap:60,water:0,pet:0,kidT:0,noHit:0,coinsRun:0,ramT:0}}
+function newFighter(slot){return{dwi:duelWi,lives:DLIVES,resp:0,wiT:0,x:DSPX[slot],y:SPY[slot],f:-1,face:DSPX[slot]<DUEL_LV.len/2?1:-1,hp:10,max:10,inv:0,atk:0,atkCd:0,hit:0,wi:duelWi,owned:new Set([duelWi]),tob:3,spCd:180,walk:0,kb:0,pow:0,splash:0,fined:0,cl:null,keys:new Set(),combo:0,comboT:0,stun:0,fury:0,dmgUp:0,cdMax:Math.round(ch.cd*.8),wcap:60,water:0,pet:0,kidT:0,noHit:0,coinsRun:0,ramT:0}}
 function beginBattle(order){const L=lobby;LV=DUEL_LV;enemies=[];items=[];waves=[];evq=[];ev=null;lock=null;gates=[];btns=[];rings=[];camX=0;deco=makeDeco('cotxeres',DUEL_LV.len,9);slEl.textContent=ch.btn;
  duel={host:L.host,room:L.room,phase:'count',t:180,res:null,place:0,re:new Set(),peers:new Map(),order,last:performance.now(),ft:0,itT:300,itN:0,zl:0,zr:DUEL_LV.len,zAnn:0};
  order.forEach((id,slot)=>{if(id===MYID){p=newFighter(slot);return}const o=L.peers.get(id);if(!o)return;duel.peers.set(id,{id,name:o.name,fid:o.fid,fname:o.fname,slot,x:DSPX[slot],tx:DSPX[slot],y:SPY[slot],ty:SPY[slot],gy:SPY[slot],tgy:SPY[slot],f:-1,lives:DLIVES,rs:0,wi:1,face:DSPX[slot]<DUEL_LV.len/2?1:-1,hp:10,max:10,atk:0,walk:0,dj:0,dead:0,last:performance.now()})});
@@ -1327,7 +1346,7 @@ function duelItems(fight){const D=duel;
   if(f<0){x=Math.max(D.zl+30,Math.min(D.zr-30,40+Math.random()*(DUEL_LV.len-80)));y=10+Math.random()*(BAND-20)}else{const pl=DUEL_LV.plats[f];x=pl.x0+20+Math.random()*(pl.x1-pl.x0-40);y=8+Math.random()*(PB-16)}
   const it={id:'i'+MYID.slice(0,3)+(D.itN++),k,wi:4,x:Math.round(x),y:Math.round(y),f,t:900};items.push(it);net.send('it',{i:it.id,k,x:it.x,y:it.y,f});burst(it.x,bf(f)+it.y-40,'#ffd23f',10,2)}
  for(const it of items){it.t--;if(p.hp>0&&!p.cl&&fo(p)===it.f&&Math.abs(p.x-it.x)<18&&Math.abs(p.y-it.y)<14){it.t=0;net.send('pk',{i:it.id});tone(990,.06,'square',.04);
-   if(it.k==='food'){p.hp=Math.min(p.max,p.hp+4);say(p.x,sy(p)-70,'Bocata! +4','#7cf29a')}else if(it.k==='tob'){p.tob+=2;say(p.x,sy(p)-70,'+2 tabac','#ffd23f')}else if(it.k==='beer'){p.fury=360;say(p.x,sy(p)-70,'HORTENCA! Fúria!','#7cf29a',true)}else{p.wi=4;p.wiT=1200;say(p.x,sy(p)-70,'PAELLA!','#ffd23f',true)}}}
+   if(it.k==='food'){p.hp=Math.min(p.max,p.hp+4);say(p.x,sy(p)-70,'Bocata! +4','#7cf29a')}else if(it.k==='tob'){p.tob+=2;say(p.x,sy(p)-70,'+2 tabac','#ffd23f')}else if(it.k==='beer'){p.fury=360;say(p.x,sy(p)-70,'HORTENCA! Fúria!','#7cf29a',true)}else{p.wi=4;p.wiT=1200;say(p.x,sy(p)-70,'SUPERPAELLA!','#ffd23f',true)}}}
  items=items.filter(i=>i.t>0)}
 function duelSpecial(){if(p.spCd>0)return;const n=nearestOpp();p.spCd=p.cdMax;const near=(o,r,dy)=>o&&Math.abs(o.x-p.x)<r&&Math.abs(o.y-p.y)<dy;const sayS=t=>{say(p.x,sy(p)-80,t,'#ffd23f',true);net.send('fx',{k:'sp',s:t})};
  if(ch.id==='arraner'){projs.push({k:'molo',mine:1,x:p.x+p.face*14,y:p.y,f:fo(p),z:34,vx:p.face*4.4,vz:4,rot:0,life:200});net.send('fx',{k:'molo',x:p.x+p.face*14,y:p.y,f:p.face,fl:fo(p)});sfx.thr()}
@@ -1346,7 +1365,7 @@ function updateDuel(){const D=duel;if(!D)return;frames++;lobbyTick();
  if(D.phase==='fight'){D.ft++;if(D.ft>=ZONE_T){const len=DUEL_LV.len,fr=Math.min(1,(D.ft-ZONE_T)/3600),half=len/2*(1-fr*.82);D.zl=len/2-half;D.zr=len/2+half;if(!D.zAnn){D.zAnn=1;banner={s:'ELS MOSSOS TANQUEN LA RAVE!',s2:'Fora de la zona perds vida',t:200};tone(300,.4,'sawtooth',.05)}
    if(p.hp>0&&(p.x<D.zl||p.x>D.zr)&&D.ft%45===0){applyHit({d:1,kb:p.x<D.zl?3:-3});say(p.x,sy(p)-60,'Porra!','#9fc8ff')}}}
  if(p.resp>0){p.resp--;if(p.resp===0&&D.phase==='fight')duelRespawn()}
- if(p.wiT>0&&--p.wiT===0){p.wi=1;say(p.x,sy(p)-60,'Adéu paella','#ffcf9a')}
+ if(p.wiT>0&&--p.wiT===0){p.wi=p.dwi||1;say(p.x,sy(p)-60,'Adéu superpaella','#ffcf9a')}
  const fight=D.phase==='fight'&&p.hp>0;duelItems(fight);
  let mx=jx+(keys.r-keys.l),my=jy+(keys.d-keys.u);const mm=Math.hypot(mx,my);if(mm>1){mx/=mm;my/=mm}
  if(p.stun>0){p.stun--;mx=my=0;aP=tP=sP=0;if(tick%20===0)say(p.x,sy(p)-60,'@_@','#b9e07a')}
@@ -1359,8 +1378,8 @@ function updateDuel(){const D=duel;if(!D)return;frames++;lobbyTick();
  for(const k of ['inv','spCd','fury','kidT','noHit','atkCd','ramT'])if(p[k]>0)p[k]--;
  for(const o of opps()){o.x+=(o.tx-o.x)*.3;o.y+=(o.ty-o.y)*.3;o.gy+=((o.tgy!=null?o.tgy:o.ty)-o.gy)*.3;if(Math.abs(o.tx-o.x)>.6)o.walk+=.3;if(o.atk>0)o.atk--}
  const mydmg=d=>p.kidT>0?Math.floor(d/2):d;
- if(aP&&p.atkCd<=0&&fight){if(p.noHit>0)say(p.x,sy(p)-60,'No puc pegar!','#c9a0ff');else{p.atk=14;p.atkCd=20;p.hit=new Set();sfx.swing();net.send('fx',{k:'atk'})}}
- if(p.atk>0){p.atk--;const t=14-p.atk;if(t>=3&&t<=9&&fight){const wq=WEPS[p.wi===4?4:1],r=(wq.range+ch.rangeB)*1.5+8;for(const o of tgts()){if(p.hit&&p.hit.has&&p.hit.has(o.id))continue;const dx=(o.x-p.x)*p.face;if(o.f===fo(p)&&dx>-6&&dx<r&&Math.abs(o.y-p.y)<16){p.hit&&p.hit.add&&p.hit.add(o.id);const d=mydmg(wq.dmg+ch.dmgB+(p.fury>0?2:0));if(d>0)sendHit(o,{d,kb:p.face*4});else say(o.x,GT+o.y-60,'Mama!','#4ad7ff');sfx.hit();burst(o.x,GT+o.y-30,'#ffe36a',7)}}}}
+ if(aP&&p.atkCd<=0&&fight){if(p.noHit>0)say(p.x,sy(p)-60,'No puc pegar!','#c9a0ff');else{p.atk=14;p.atkCd=p.wiT>0?20:(DW[p.wi]||DW[1])[1];p.hit=new Set();sfx.swing();net.send('fx',{k:'atk'})}}
+ if(p.atk>0){p.atk--;const t=14-p.atk;if(t>=3&&t<=9&&fight){const wq=WEPS[p.wi]||WEPS[1],dd=p.wiT>0?4:(DW[p.wi]||DW[1])[0],r=(wq.range+ch.rangeB)*1.5+8;for(const o of tgts()){if(p.hit&&p.hit.has&&p.hit.has(o.id))continue;const dx=(o.x-p.x)*p.face;if(o.f===fo(p)&&dx>-6&&dx<r&&Math.abs(o.y-p.y)<16){p.hit&&p.hit.add&&p.hit.add(o.id);const d=mydmg(dd+ch.dmgB+(p.fury>0?2:0));if(d>0)sendHit(o,p.wi===9&&!p.wiT?{d,kb:p.face*4,st:'stun',t:30}:{d,kb:p.face*4});else say(o.x,GT+o.y-60,'Mama!','#4ad7ff');sfx.hit();burst(o.x,GT+o.y-30,'#ffe36a',7)}}}}
  if(p.fury>0&&fight&&!(p.ramT>0)&&Math.abs(p.vxL)>.5){for(const o of tgts())if(o.f===fo(p)&&Math.abs(o.x-p.x)<24&&Math.abs(o.y-p.y)<14){p.ramT=40;sendHit(o,{d:mydmg(2),kb:p.face*7});shake=4}}
  if(tP&&p.tob>0&&fight){p.tob--;projs.push({k:'tob',mine:1,x:p.x+p.face*12,y:p.y,f:fo(p),z:32,vx:p.face*5,vz:2.5,rot:0,life:140});net.send('fx',{k:'tob',x:p.x+p.face*12,y:p.y,f:p.face,fl:fo(p)});sfx.thr()}
  if(sP&&fight)duelSpecial();
@@ -1464,10 +1483,10 @@ function applySnap(s){const C=coop;if(!C)return;
 function coopGuestEnemies(){for(const e of enemies){if(e.dead){if(e.z>0||e.vz>0){e.z+=e.vz;e.vz-=.5;e.x+=e.dvx;if(e.z<=0){e.z=0;e.vz=0}}else e.fade++;continue}
  const dx=(e.tx==null?e.x:e.tx)-e.x,dy=(e.ty==null?e.y:e.ty)-e.y;e.x+=dx*.25;e.y+=dy*.25;if(Math.abs(dx)>.5)e.walk+=.25;if(e.hurt>0)e.hurt--;if(e.wind>0)e.wind--}}
 function coopGive(pl){const k=pl.k;
- if(k==='kill'){kills++;prog('kill',1);if(pl.b)prog('boss',1);const v=Math.round((+pl.pts||100)*(1+Math.min(4,Math.floor(p.combo/5))));score+=v;UP.coins+=pl.b?6:1+(Math.random()<.4?1:0);saveUP();say(p.x,sy(p)-90,'+'+v,'#ffd23f')}
+ if(k==='kill'){kills++;prog('kill',1);if(pl.b)prog('boss',1);const v=Math.round((+pl.pts||100)*(1+Math.min(4,Math.floor(p.combo/5))));score+=v;p.cash=(p.cash|0)+(pl.b?6:1+(Math.random()<.4?1:0));say(p.x,sy(p)-90,'+'+v,'#ffd23f')}
  else if(k==='wep'){p.owned.add(pl.wi);p.wi=pl.wi;if(pl.wi===5)p.water=p.wcap;if(pl.wi===6)p.pet=(p.pet|0)+5;sfx.wep();say(p.x,sy(p)-70,WEPS[pl.wi].n+'!','#ffd23f',true)}
  else if(k==='perk')zApplyPerk(pl.id);
- else if(k==='item'){const ik=pl.ik;sfx.pick();if(ik==='tob')p.tob+=2;else if(ik==='food')p.hp=Math.min(p.max,p.hp+1);else if(ik==='beer'||ik==='zp'){p.pow=480;p.splash=95;sfx.beer();prog('beer',1)}else if(ik==='coin'){UP.coins+=(+pl.v||1);saveUP()}else if(ik==='pet'){p.pet+=3;p.owned.add(6)}}}
+ else if(k==='item'){const ik=pl.ik;sfx.pick();if(ik==='tob')p.tob+=2;else if(ik==='food')p.hp=Math.min(p.max,p.hp+1);else if(ik==='beer'||ik==='zp'){p.pow=480;p.splash=95;sfx.beer();prog('beer',1)}else if(ik==='coin'){p.cash=(p.cash|0)+(+pl.v||1)}else if(ik==='pet'){p.pet+=3;p.owned.add(6)}}}
 function onCoopMsg(ev,pl,id){const C=coop;if(!C)return;const o=C.peers.get(id);if(o)o.last=performance.now();
  if(ev==='st'){if(!o)return;o.tx=+pl.x||0;o.ty=+pl.y||0;o.face=pl.fa>0?1:-1;o.hp=+pl.hp||0;o.max=+pl.mx||6;if(pl.a)o.atk=14;o.down=pl.d>0;o.dead=pl.d===2;o.wi=+pl.w||0;o.fire=pl.fi?1:0}
  else if(ev==='snap'){if(!C.host&&id===C.hostId)applySnap(pl)}
@@ -2209,7 +2228,7 @@ function drawHUD(){
   ctx.save();ctx.beginPath();rr(x,y,30,30,7);ctx.clip();ctx.translate(x+15,y+26);ctx.rotate(.5);ctx.scale(wi===3||wi===4?.7:.95,wi===3||wi===4?.7:.95);drawWeapon(wi);ctx.restore();
   if(wi===5){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x+3,y+25,24,3);ctx.fillStyle='#4ad7ff';ctx.fillRect(x+3,y+25,24*p.water/p.wcap,3)}
   if(wi===6){ctx.textAlign='right';outlined(''+p.pet,x+28,y+28,'#fff','6px "Press Start 2P",monospace')}});
- ctx.textAlign='right';outlined('🪙 '+UP.coins,W-10,78,'#ffd23f','9px "Press Start 2P",monospace');
+ ctx.textAlign='right';outlined('💶 '+(p.cash|0),W-10,78,'#ffd23f','9px "Press Start 2P",monospace');
  ctx.textAlign='left';const nx=dropLvl<4&&!SETGE?UNLOCK[dropLvl+1]-kills:0;if(SETGE)outlined('💰 '+zCash.toLocaleString('ca')+' · canis '+zLeftAll()+(zx2>0?' · x2!':''),10,63,zx2>0?'#ff9aef':'#7cf29a','8px "Press Start 2P",monospace');else if(nx>0)outlined('Arma nova en '+nx+' KO'+(nx>1?'s':''),10,63,'rgba(255,255,255,.75)','7px "Press Start 2P",monospace');
  ctx.textAlign='right';outlined(score.toLocaleString('ca')+' pts',W-10,20,'#ffd23f','9px "Press Start 2P",monospace');
  const rv=rivals.find(r=>r.score>score);if(rv){const pos=rivals.filter(r=>r.score>score).length+1;ctx.textAlign='left';outlined('#'+pos+' · '+String(rv.name).slice(0,10)+' a '+(rv.score-score).toLocaleString('ca'),12,GT+BAND+28,'rgba(255,255,255,.8)','7px "Press Start 2P",monospace')}
@@ -2249,7 +2268,7 @@ const ZTUTO=[
  {t:'SOL O EN EQUIP',l:['Podeu ser fins a 4: un crea la sala i ensenya el QR.','Si tomben un company, queda’t quiet al seu costat per aixecar-lo. Si caieu tots, s’acaba. Al rànquing es veu si has jugat sol o en equip.'],pic:'zteam'}];
 const BTUTO=[
  {t:'BATALLA',l:['Tots contra tots, fins a 4 jugadors en línia.','Tothom porta la mateixa arma: guanya qui millor faci servir el seu especial.'],pic:'bat'},
- {t:'L’ARENA',l:['Tens 3 vides. Puja als altells per les escales: des de dalt no et poden pegar els de baix, però tu sí que pots llençar coses avall.','Del cel cauen bocates, tabac, Hortenques i paelles. Als 2 minuts els Mossos tanquen la rave!'],pic:'bat'},
+ {t:'L’ARENA',l:['Tria entitat i arma a la sala. Tens 3 vides. Puja als altells per les escales: des de dalt no et poden pegar els de baix, però tu sí que pots llençar coses avall.','Del cel cauen bocates, tabac, Hortenques i paelles. Als 2 minuts els Mossos tanquen la rave!'],pic:'bat'},
  {t:'COM ENTRAR',l:['Un crea la sala i ensenya el QR o passa el codi de 5 lletres.','Quan tothom hi és, l’amfitrió toca COMENÇA. L’últim que quedi dempeus guanya!'],pic:'zteam'}];
 function showTuto(set,done){TSET=set;tutoP=0;tutoDone=done;state='tuto';rkEl.classList.add('off')}
 const TUTO=[
@@ -2324,9 +2343,9 @@ function drawMenus(){TQ=[];
   drawConf();escut(W/2,VH*.16,40);
   lines([['FELICITATS!','#7cf29a','bold 24px "Press Start 2P",monospace'],['Has acabat el nivell '+(lvl+1),'#fff','12px "Press Start 2P",monospace'],[LV.n,'#ffd23f','11px "Press Start 2P",monospace']],VH*.16+80,30);
   const m=Math.floor(lvStats.secs/60)+':'+String(lvStats.secs%60).padStart(2,'0');
-  lines([['Canis tombats: '+lvStats.ko,'#ddd','11px "Press Start 2P",monospace'],['Temps: '+m+(lvStats.fast?'  ⏱ +'+lvStats.fast.toLocaleString('ca'):''),lvStats.fast?'#7cf29a':'#ddd','11px "Press Start 2P",monospace'],['Vida restant: '+p.hp+'/'+p.max,'#ddd','11px "Press Start 2P",monospace'],[lvStats.nohit?'Sense rebre cap cop! (+2.000)':'Bonus de nivell: +'+lvStats.bonus.toLocaleString('ca'),'#ffd23f','11px "Press Start 2P",monospace'],['+'+lvStats.coins+' monedes · tens '+UP.coins+' 🪙','#ffd23f','10px "Press Start 2P",monospace'],['Total: '+(score+lvStats.bonus).toLocaleString('ca')+' pts','#fff','12px "Press Start 2P",monospace']],VH*.16+190,26);
+  lines([['Canis tombats: '+lvStats.ko,'#ddd','11px "Press Start 2P",monospace'],['Temps: '+m+(lvStats.fast?'  ⏱ +'+lvStats.fast.toLocaleString('ca'):''),lvStats.fast?'#7cf29a':'#ddd','11px "Press Start 2P",monospace'],['Vida restant: '+p.hp+'/'+p.max,'#ddd','11px "Press Start 2P",monospace'],[lvStats.nohit?'Sense rebre cap cop! (+2.000)':'Bonus de nivell: +'+lvStats.bonus.toLocaleString('ca'),'#ffd23f','11px "Press Start 2P",monospace'],['+'+lvStats.coins+' 💶 diners · tens '+(p.cash|0)+' 💶','#ffd23f','10px "Press Start 2P",monospace'],['Total: '+(score+lvStats.bonus).toLocaleString('ca')+' pts','#fff','12px "Press Start 2P",monospace']],VH*.16+190,26);
   {const bw=Math.min(300,W-40),bx=W/2-bw/2,y1=Math.min(VH*.16+362,VH-150),h1=64,y2=y1+h1+16,h2b=52;clrBtns={shop:{x:bx,y:y1,w:bw,h:h1},go:{x:bx,y:y2,w:bw,h:h2b}};
-   pxBtn(bx,y1,bw,h1,'#b88a12',blink);ctx.textAlign='center';outlined('🪙 BOTIGA',W/2,y1+28,'#fff','bold 16px "Press Start 2P",monospace');outlined('Tens '+UP.coins+' monedes · millora’t ara!',W/2,y1+48,'#ffe9a0','8px "Press Start 2P",monospace');
+   pxBtn(bx,y1,bw,h1,'#b88a12',blink);ctx.textAlign='center';outlined('🪙 BOTIGA',W/2,y1+28,'#fff','bold 16px "Press Start 2P",monospace');outlined('Tens '+(p.cash|0)+' 💶 · només per aquesta partida',W/2,y1+48,'#ffe9a0','8px "Press Start 2P",monospace');
    pxBtn(bx,y2,bw,h2b,endT>40?'#2fa84f':'#3a5a40',0);outlined('▶ SEGÜENT NIVELL',W/2,y2+24,'#fff','bold 11px "Press Start 2P",monospace');outlined(LEVELS[lvl+1].n,W/2,y2+40,'#d8ffe0','7px "Press Start 2P",monospace')}
  }else if(state==='dead'){
   lines([['K.O.','#ff5a5a','bold 30px "Press Start 2P",monospace'],['',''],['Els canis han tombat '+ch.n+'.','#fff','11px "Press Start 2P",monospace'],[SETGE?'Has resistit fins a la ronda '+zR:SURV===2?'Has guanyat la rave i aguantat '+Math.max(0,survN-1)+' onades de pròrroga':SURV?'Has aguantat '+(survN-1)+' onades':'Nivell '+(lvl+1)+': '+LV.n,'#ddd','10px "Press Start 2P",monospace'],[score.toLocaleString('ca')+' punts','#ffd23f','13px "Press Start 2P",monospace']],VH*.3,28);
