@@ -223,7 +223,9 @@ function menuKey(){if(state==='title'){state='select';rkEl.classList.add('off')}
 function say(x,y,s,c,big){texts.push({x,y,s,c:c||'#fff',t:70,big:!!big})}
 function burst(x,y,c,n,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.5+Math.random())*(sp||2.5);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,t:25+Math.random()*15,c})}}
 function sy(o){return GT+o.y}
-function addScore(n,x,y){score=Math.max(0,score+n);for(const r of rivals)if(score>r.score&&r.score>0&&!passed.has(r.name)){passed.add(r.name);banner={s:'HAS SUPERAT',s2:r.name+' ('+r.score.toLocaleString('ca')+')',t:120};sfx.pick()}if(x!=null)say(x,y,(n>0?'+':'')+n,n>0?'#ffd23f':'#ff6a6a')}
+let lastPassT=-9999;
+function addScore(n,x,y){score=Math.max(0,score+n);let best=null;const top=rivals.slice(-10);for(const r of rivals)if(score>r.score&&r.score>0&&!passed.has(r.name)){passed.add(r.name);if(top.includes(r))best=r}
+ if(best&&runFrames-lastPassT>240&&(!banner||banner.t<40)){lastPassT=runFrames;banner={s:'HAS SUPERAT',s2:best.name+' ('+best.score.toLocaleString('ca')+')',t:110};sfx.pick()}if(x!=null)say(x,y,(n>0?'+':'')+n,n>0?'#ffd23f':'#ff6a6a')}
 
 function hurtPlayer(d,sx){
  if(p.inv>0||p.pow>0||state!=='play')return;if(ch.id==='queixal'&&Math.random()<.25){p.inv=30;say(p.x,sy(p)-70,'Ni m’he enterat','#b9e07a');return}p.hp-=d;p.inv=75;p.kb=(p.x<sx?-1:1)*4;shake=6;sfx.hurt();burst(p.x,sy(p)-30,'#ff5a5a',10);
@@ -479,6 +481,7 @@ function openBoard(){showPanel('board');$('ptitle').textContent='Rànquing';$('p
 async function openEnd(won,rec,sp){
  showPanel('end');lastRec=rec;$('ptitle').textContent=won?'Has arribat a Mundet!':'T’han tombat!';$('psub').textContent=rec.name+' · '+rec.fighter+' · nivell '+rec.level;$('pclose').textContent='Tornar a jugar';
  const big=$('pbig');big.textContent='';const sc=document.createElement('div');sc.className='sc';sc.textContent=rec.score.toLocaleString('ca')+' pts';const ti=document.createElement('span');ti.className='ti';ti.textContent=tier(rec.score);big.append(sc,ti);
+ if(passed.size){const ex=document.createElement('div');ex.className='ex';ex.style.color='#cfcfe0';ex.textContent='Has superat '+passed.size+' jugador'+(passed.size>1?'s':'')+' en aquesta partida';big.appendChild(ex)}
  tab='w';syncTabs();const ok=await sp;if(rec.pb&&rec.score>0){const ex=document.createElement('div');ex.className='ex';ex.textContent='🔥 Nou rècord personal!';big.appendChild(ex)}
  if(ok===false&&SB_URL&&rec.score>0){const ex=document.createElement('div');ex.className='ex';ex.style.color='#ff9a9a';ex.textContent='No s’ha pogut enviar al rànquing en línia. S’ha desat en aquest mòbil.';big.appendChild(ex)}
  renderList();
@@ -806,7 +809,7 @@ function drawHUD(){
  ctx.textAlign='left';outlined(ch.n+' · Nivell '+(lvl+1)+'/'+LEVELS.length,10,34,'#fff','bold 11px system-ui');outlined(WEPS[p.wi].n,10,49,'#ffd23f','bold 12px system-ui');
  const nx=dropLvl<WEPS.length-1?UNLOCK[dropLvl+1]-kills:0;if(nx>0)outlined('Arma nova en '+nx+' KO'+(nx>1?'s':''),10,63,'rgba(255,255,255,.75)','10px system-ui');
  ctx.textAlign='right';outlined(score.toLocaleString('ca')+' pts',W-10,20,'#ffd23f','bold 13px system-ui');
- const rv=rivals.find(r=>r.score>score);if(rv){ctx.textAlign='center';outlined('Per superar '+rv.name+': '+(rv.score-score).toLocaleString('ca'),W/2,GT+BAND+28,'rgba(255,255,255,.85)','bold 11px system-ui')}
+ const rv=rivals.find(r=>r.score>score);if(rv){const pos=rivals.filter(r=>r.score>score).length+1;ctx.textAlign='center';outlined('Aniries #'+pos+' · per passar '+rv.name+': '+(rv.score-score).toLocaleString('ca'),W/2,GT+BAND+28,'rgba(255,255,255,.8)','bold 11px system-ui')}
  else if(rivals.length&&score>0){ctx.textAlign='center';outlined('Vas primer del rànquing!',W/2,GT+BAND+28,'#ffd23f','bold 11px system-ui')}
  outlined('KO '+kills,W-56,37,'#fff','bold 12px system-ui');ctx.save();ctx.translate(W-40,33);packShape();ctx.restore();outlined('x'+p.tob,W-10,37,'#fff','bold 12px system-ui');
  const bx=W-110,bw=100,fr=Math.min(1,p.x/LV.len);ctx.fillStyle='rgba(255,255,255,.18)';rr(bx,48,bw,5,2.5);ctx.fill();ctx.fillStyle='#ff8a2a';rr(bx,48,Math.max(5,bw*fr),5,2.5);ctx.fill();
