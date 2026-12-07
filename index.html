@@ -789,7 +789,7 @@ function drawBloc17(len){
 function drawBugadera(len){
  ctx.fillStyle='#6e4a2a';ctx.fillRect(camX-40,0,W+80,GT+2);ctx.fillStyle='#5e3e22';for(let x=Math.floor((camX-40)/22)*22;x<camX+W+40;x+=22)ctx.fillRect(x,0,2,GT);
  ctx.fillStyle='#3e2814';for(let x=Math.floor(camX/180)*180;x<camX+W+40;x+=180){ctx.fillRect(x,0,14,GT);ctx.fillRect(x-40,40,94,10)}
- const flags=[(x,y)=>flagCom(x,y,70,44),(x,y)=>estelada(x,y,70,44,0),(x,y)=>senyera(x,y,70,44),(x,y)=>estelada(x,y,70,44,1),(x,y)=>{ctx.fillStyle='#f4f1de';ctx.fillRect(x,y,70,44);escut(x+35,y+22,14)}];
+ const flags=[(x,y)=>flagCom(x,y,70,44),(x,y)=>estelada(x,y,70,44,1),(x,y)=>senyera(x,y,70,44),(x,y)=>estelada(x,y,70,44,1),(x,y)=>{ctx.fillStyle='#f4f1de';ctx.fillRect(x,y,70,44);escut(x+35,y+22,14)}];
  for(let i=0;i*150<len;i++){const x=60+i*150;if(!inView(x,x+80))continue;const y=GT-250+(i%2)*26;ctx.fillStyle='#2a1a0c';ctx.fillRect(x-2,y-4,74,3);flags[i%5](x,y)}
  if(inView(0,240)){ctx.fillStyle='#2a1a0c';ctx.fillRect(10,GT-330,220,40);ctx.fillStyle='#f2c14e';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('ATENEU POPULAR',120,GT-313);ctx.fillText('LA BUGADERA',120,GT-298)}
  const bx=Math.round(len*.7);if(inView(bx-20,bx+200)){ctx.fillStyle='#3e2814';ctx.fillRect(bx,GT-56,180,56);ctx.fillStyle='#8a5a30';ctx.fillRect(bx-6,GT-62,192,8);for(let i=0;i<4;i++){ctx.fillStyle='#bfc5cc';ctx.fillRect(bx+20+i*40,GT-80,6,18);ctx.fillStyle='#e8b52e';ctx.fillRect(bx+14+i*40,GT-74,10,12)}
