@@ -1136,7 +1136,12 @@ function saveLocal(rec){
  l.sort((a,b)=>b.score-a.score);lsSet(LKEY,l.slice(0,50));
  const rs=lsGet(RKEY,{});const id=String(rec.fighter).split('#')[1]||String(Date.now());rs[id]={c:(fmode(rec.fighter)?fmode(rec.fighter)+'|':'')+fname(rec.fighter),s:Math.max(rec.score,(rs[id]||{}).s||0)};const ks=Object.keys(rs);if(ks.length>600)delete rs[ks[0]];lsSet(RKEY,rs);
 }
-async function pushScore(rec,keep){if(!(SB_URL&&SB_KEY))return true;try{const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/scores',{method:'POST',keepalive:!!keep,headers:{...hdr(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:rec.name,score:rec.score,level:rec.level,fighter:rec.fighter})});return r.ok}catch(e){return false}}
+async function pushRaw(rec,keep){const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/scores',{method:'POST',keepalive:!!keep,headers:{...hdr(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:rec.name,score:rec.score,level:rec.level,fighter:rec.fighter})});return r.ok}
+function queueScore(rec){let q=lsGet('hortarush.sq',[]);if(!Array.isArray(q))q=[];const i=q.findIndex(x=>x.fighter===rec.fighter);const it={name:rec.name,score:rec.score,level:rec.level,fighter:rec.fighter};if(i>=0){if(rec.score>q[i].score)q[i]=it}else q.push(it);lsSet('hortarush.sq',q.slice(-30))}
+async function pushScore(rec,keep){if(!(SB_URL&&SB_KEY))return true;let ok=false;try{ok=await pushRaw(rec,keep)}catch(e){}if(!ok)queueScore(rec);return ok}
+async function flushScores(){if(!(SB_URL&&SB_KEY))return;if(!lsGet('hortarush.sq_m1',0)){lsSet('hortarush.sq_m1',1);for(const r of lsGet(LKEY,[]).slice(0,5))if(r&&r.score)queueScore(r)}
+ const q=lsGet('hortarush.sq',[]);if(!Array.isArray(q)||!q.length)return;const left=[];for(const it of q){let ok=false;try{ok=await pushRaw(it,false)}catch(e){}if(!ok)left.push(it)}lsSet('hortarush.sq',left);if(left.length<q.length)bcClear()}
+setTimeout(flushScores,3000);
 async function saveScore(rec){
  if(!rec.score){rec.pb=false;return null}
  bcClear();
