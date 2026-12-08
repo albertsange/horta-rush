@@ -142,7 +142,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #menu .modes em,#menu .mbar em{font-style:normal;font-size:18px;line-height:1}
 #menu .modes b{font-size:8px!important}
 #menu #dayB{width:auto;margin:0;background:#2a6fb0}#menu #duelB{background:#b0368f}#menu #zB{background:#8a5a2a}
-#menu .mbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#menu .mbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#optB{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:8px;width:40px;height:40px;min-height:40px!important;padding:0;font-size:18px!important;background:#262046!important;z-index:3}
 #menu .mbar button{flex-direction:column;gap:5px;min-height:56px!important;padding:6px 2px;background:#262046!important;color:#cfcfe0!important;font-size:7px!important}
 #menu .mbar span{font-size:6px!important;letter-spacing:0}
 #menu #rk{width:auto;font-size:7px!important}
@@ -175,10 +176,10 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 <button id="mshopB" class="px"><em>🪙</em><span>BOTIGA</span></button>
 <button id="rk" class="px"><em>🏆</em><span>RÀNQUING</span><small id="rkS" class="off"></small></button>
 <button id="chB" class="px"><em>🎯</em><span>REPTES</span><i id="chN" class="off"></i></button>
-<button id="optB" class="px"><em>⚙️</em><span>OPCIONS</span></button>
 </div>
 <button id="reptB" class="off"></button><button id="howB" class="off"></button>
 </div>
+<button id="optB" class="px off" aria-label="Opcions">⚙️</button>
 <div id="panel" class="off"><div id="card">
 <h2 id="ptitle">Rànquing</h2>
 <p id="psub"></p>
@@ -2506,7 +2507,7 @@ function drawMenus(){TQ=[];
   const ey=Math.max(70,Math.min(VH*.13,VH-470));escut(W/2,ey+Math.sin(tick/30)*3,Math.min(46,VH*.06));
   ctx.textAlign='center';outlined('HORTA RUSH',W/2+3,ey+86,'#7a2a00','bold 28px "Press Start 2P",monospace');outlined('HORTA RUSH',W/2,ey+83,'#ff8a2a','bold 28px "Press Start 2P",monospace');
   lines([['L’últim metro a Mundet','#ffd23f','10px "Press Start 2P",monospace']],ey+110,0);
-  {const nm=myName?'Hola, '+myName+'!':'';ctx.textAlign='left';outlined('🪙 '+UP.coins,14,24,'#ffd23f','9px "Press Start 2P",monospace');ctx.textAlign='right';if(nm)outlined(nm,W-14,24,'#9fd8ff','8px "Press Start 2P",monospace')}
+  {const nm=myName?'Hola, '+myName+'!':'';ctx.textAlign='left';outlined('🪙 '+UP.coins,14,24,'#ffd23f','9px "Press Start 2P",monospace');ctx.textAlign='right';if(nm)outlined(nm,W-52,24,'#9fd8ff','8px "Press Start 2P",monospace')}
  }else if(state==='tuto'){drawTuto();
  }else if(state==='select'){
   if(selMode!=='run')lines([[selMode==='setge'?'🪵 SETGE':selMode==='surv'?'🌙 NIT ETERNA':selMode==='guest'||selMode==='cguest'?'T’HAN CONVIDAT!':selMode==='chost'?'🪵 SETGE EN EQUIP':'⚔️ BATALLA',selMode==='surv'?'#9fe8ff':'#ff9aef','9px "Press Start 2P",monospace']],66,0);
@@ -2557,7 +2558,7 @@ function ageGate(){ageAsked=true;infoPop('⚠️ AVÍS',['Aquest joc conté imat
  y.addEventListener('click',()=>{lsSet('hortarush.age',1);infoPop('🎭 AVÍS',['Joc basat en **personatges ficticis**.','Qualsevol similitud amb el món real és **pura coincidència**.'],[],()=>{ageAsked=false},'ENTESOS!')});$('pinfo').appendChild(y)}
 function render(){if(state==='title'&&!pmode&&!ageAsked&&!lsGet('hortarush.age',0))ageGate();if(state==='lobby'){if(!lobby){state='title'}else if(panel.classList.contains('off')&&!pmode)showLobby()}if(ONLINE&&LOB.ok&&state!==LOB.lastSt){LOB.lastSt=state;lobTrack()}if(state!==lastState){if(state==='select'){const n=CHARS.length;const ok=CHARS.map((c,i)=>i).filter(i=>!charLocked(CHARS[i].id));const li=CHARS.findIndex(c=>c.id===lsGet('hortarush.lastch',''));const r=li>=0&&ok.includes(li)?li:ok[(Math.random()*ok.length)|0];selI=r;selA=r}lastState=state}
  if(state==='select'&&!pmode&&panel.classList.contains('off')&&!lsGet('hortarush.i_sel',0)){lsSet('hortarush.i_sel',1);infoPop('TRIA LA TEVA ENTITAT',['Hi ha **9 entitats** del barri, i cadascuna té el seu **especial**: molotov, el porro, la pastilla, el pilar dels castellers, el foc dels diables…','**Llisca** o toca les fletxes **◀ ▶** per veure-les totes, i toca **SELECCIONA** quan trobis la teva.','Cada partida suma punts per a la teva entitat al rànquing!'],['arraner','castell','xango','queixal','horteres'].map(id=>()=>{ctx.translate(0,6);ctx.scale(.85,.85);human(SKIN[id],0,.45,null,false)}),null,'A TRIAR!')}
-{const v=state==='play';if(v!==pauVis){pauVis=v;$('pauB').classList.toggle('off',!v)}}{const ov=state==='title'&&panel.classList.contains('off')&&ONLINE&&LOB.ok;$('onB').classList.toggle('off',!ov)}{const mv=state==='title'&&panel.classList.contains('off');if(mv!==modesVis){modesVis=mv;$('menu').classList.toggle('off',!mv);if(mv){chBadge();rkEl.classList.remove('off')}}}{const hv=state==='select'&&panel.classList.contains('off');if(hv!==howVis){howVis=hv;$('backB').classList.toggle('off',!hv)}}TQ=[];renderScene();present()}
+{const v=state==='play';if(v!==pauVis){pauVis=v;$('pauB').classList.toggle('off',!v)}}{const ov=state==='title'&&panel.classList.contains('off')&&ONLINE&&LOB.ok;$('onB').classList.toggle('off',!ov)}{const mv=state==='title'&&panel.classList.contains('off');if(mv!==modesVis){modesVis=mv;$('menu').classList.toggle('off',!mv);$('optB').classList.toggle('off',!mv);if(mv){chBadge();rkEl.classList.remove('off')}}}{const hv=state==='select'&&panel.classList.contains('off');if(hv!==howVis){howVis=hv;$('backB').classList.toggle('off',!hv)}}TQ=[];renderScene();present()}
 function renderScene(){if(state==='duel'){const k=1/PIX;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,off.width,off.height);ctx.setTransform(k,0,0,k,0,0);drawDuelScene();return}
 const sv=state==='select'&&panel.classList.contains('off');if(sv!==shopVis){shopVis=sv;$('shopB').classList.toggle('off',!sv)}
  const k=1/PIX;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,off.width,off.height);ctx.setTransform(k,0,0,k,0,0);
