@@ -1,0 +1,17 @@
+{
+  "name": "Horta Rush",
+  "short_name": "Horta Rush",
+  "description": "Beat'em-up 8 bits pel barri d'Horta.",
+  "lang": "ca",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#0b0a1a",
+  "theme_color": "#0b0a1a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
