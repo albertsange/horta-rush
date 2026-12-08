@@ -490,7 +490,7 @@ function kill(e,dir){
  say(e.x,sy(e)-70,e.boss?e.d.boss.toUpperCase()+' K.O.!':KOS[kills%KOS.length],'#7cf29a',true);
  if(e.boss){if(!rk){prog('boss',1);buzz(80)}if(SETGE){if(rk)zCash+=400;else zEarn(400)}items.push({k:'food',x:e.x,y:e.y,f:fo(e)});if(Math.random()<.3)items.push({k:'beer',x:e.x+20,y:e.y,f:fo(e)});return}
  if(SETGE){zKill(e);return}
- if(dropLvl<4&&kills>=UNLOCK[dropLvl+1]){dropLvl++;items.push({k:'coin',v:15+dropLvl*10,x:e.x,y:e.y,f:fo(e)});say(e.x,sy(e)-80,'Bossa de diners!','#ffd23f',true);return}
+ if(!SURV&&kills>0&&kills%10===0){items.push({k:'coin',v:20+lvl*2,x:e.x,y:e.y,f:fo(e)});say(e.x,sy(e)-80,'Bossa de diners!','#ffd23f',true);return}
  const r=Math.random(),F=fo(e);if(lvl>=2&&r>.9)items.push({k:'pet',x:e.x+12,y:e.y,f:F});const D=DD();if(r<D.beer)items.push({k:'beer',x:e.x,y:e.y,f:F});else if(r<.25)items.push({k:'tob',x:e.x,y:e.y,f:F});else if(r<.25+D.food)items.push({k:'food',x:e.x,y:e.y,f:F});
 }
 function stunAt(x,y,f){
@@ -794,7 +794,7 @@ function updateEvent(){
   if(ev.vx>camX+W+160&&ev.t>ev.dur)ev=null;return}
 }
 function levelClear(){if(lvl===0&&!SETGE&&!SURV&&!lsGet('hortarush.i_shop',0))setTimeout(()=>{if(state==='clear'&&!pmode){lsSet('hortarush.i_shop',1);infoPop('💶 LA BOTIGA',['Durant la partida guanyes **💶 diners** tombant canis i passant nivells. Amb ells compres **armes**, **vida**, **força** o un **especial** més ràpid.','Toca el botó groc **BOTIGA** abans de passar al següent nivell!','Ull: el que compres aquí **només dura aquesta partida**. Les **🪙 monedes** per sempre les guanyes en acabar la partida i es gasten a la botiga del menú.'],[()=>{ctx.scale(1.4,1.4);drawWeapon(1)},()=>{ctx.scale(1.4,1.4);drawWeapon(2)},()=>{ctx.scale(1.1,1.1);drawWeapon(4)},()=>{ctx.scale(.9,.9);drawWeapon(10)}],null,'ENTESOS!')}},1100);
- const coinB=15+(p.hitLv?0:15);p.cash=(p.cash|0)+coinB;p.coinsRun+=coinB;prog('level',lvl+1);prog('cls_'+ch.id,lvl+1);if(!p.hitLv)prog('nohit',1);
+ const coinB=Math.round((12+lvl*3)*(p.hitLv?1:1.5));p.cash=(p.cash|0)+coinB;p.coinsRun+=coinB;prog('level',lvl+1);prog('cls_'+ch.id,lvl+1);if(!p.hitLv)prog('nohit',1);
  const secs=Math.floor(frames/60),par=Math.round(LV.len/12),fast=Math.max(0,par-secs)*(40+lvl*6),bonus=300+p.hp*120+fast+(p.hitLv?0:2000);
  lvStats={...lvStats,ko:kills-lvStats.kills,secs,fast,par,bonus,pts:score-lvStats.score,nohit:!p.hitLv,coins:coinB};
  sfx.win();ctlEl.classList.add('off');
@@ -2238,7 +2238,7 @@ function drawHUD(){
   if(wi===5){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x+3,y+25,24,3);ctx.fillStyle='#4ad7ff';ctx.fillRect(x+3,y+25,24*p.water/p.wcap,3)}
   if(wi===6){ctx.textAlign='right';outlined(''+((p.pet|0)+(UP.pet|0)),x+28,y+28,'#fff','6px "Press Start 2P",monospace')}});
  ctx.textAlign='right';outlined('💶 '+(p.cash|0),W-10,78,'#ffd23f','9px "Press Start 2P",monospace');
- ctx.textAlign='left';const nx=dropLvl<4&&!SETGE?UNLOCK[dropLvl+1]-kills:0;if(SETGE)outlined('💰 '+zCash.toLocaleString('ca')+' · canis '+zLeftAll()+(zx2>0?' · x2!':''),10,63,zx2>0?'#ff9aef':'#7cf29a','8px "Press Start 2P",monospace');else if(nx>0)outlined('Bossa de 💶 en '+nx+' KO'+(nx>1?'s':''),10,63,'rgba(255,255,255,.75)','7px "Press Start 2P",monospace');
+ ctx.textAlign='left';const nx=!SETGE&&!SURV?10-kills%10:0;if(SETGE)outlined('💰 '+zCash.toLocaleString('ca')+' · canis '+zLeftAll()+(zx2>0?' · x2!':''),10,63,zx2>0?'#ff9aef':'#7cf29a','8px "Press Start 2P",monospace');else if(nx>0)outlined('Bossa de 💶 en '+nx+' KO'+(nx>1?'s':''),10,63,'rgba(255,255,255,.75)','7px "Press Start 2P",monospace');
  ctx.textAlign='right';outlined(score.toLocaleString('ca')+' pts',W-10,20,'#ffd23f','9px "Press Start 2P",monospace');
  const rv=rivals.find(r=>r.score>score);if(rv){const pos=rivals.filter(r=>r.score>score).length+1;ctx.textAlign='left';outlined('#'+pos+' · '+String(rv.name).slice(0,10)+' a '+(rv.score-score).toLocaleString('ca'),12,GT+BAND+28,'rgba(255,255,255,.8)','7px "Press Start 2P",monospace')}
  else if(rivals.length&&score>0){ctx.textAlign='left';outlined('Vas primer del rànquing!',12,GT+BAND+28,'#ffd23f','8px "Press Start 2P",monospace')}
