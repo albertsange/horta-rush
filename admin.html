@@ -62,7 +62,6 @@ input{width:100%;font:16px system-ui;padding:12px;background:var(--bg);color:var
 </section>
 
 <section id="fb" class="off">
- <div class="card" id="lock"><h2>🔒 Contrasenya</h2><p class="note">La que vas posar a l'SQL de Supabase. Es guarda només en aquest mòbil.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Contrasenya"><button class="btn" id="go">ENTRA</button><p class="err" id="pwe"></p></div>
  <div id="fbl"></div>
 </section>
 
@@ -112,13 +111,12 @@ async function loadStats(){$('upd').textContent='Tauler privat · carregant…';
   $('upd').textContent='Tauler privat · actualitzat a les '+new Date().toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit'})+' · '+fmt(ev.length)+' esdeveniments';
  }catch(e){$('upd').textContent='No s’han pogut carregar les estadístiques: '+String(e.message||e).slice(0,160)}}
 
-async function loadFb(){const pw=localStorage.getItem('hr_admin_pw')||'';$('lock').classList.toggle('off',!!pw);if(!pw)return;const box=$('fbl');box.textContent='Carregant…';
- try{const r=await fetch(SB+'/rest/v1/rpc/get_feedback',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({pass:pw})});if(!r.ok)throw new Error(await r.text());const rows=await r.json();box.textContent='';
-  if(!rows.length){box.appendChild(el('p','note','No hi ha cap suggeriment (o la contrasenya no és correcta).'));const o=el('button','btn','CANVIA LA CONTRASENYA');o.style.marginTop='10px';o.addEventListener('click',()=>{localStorage.removeItem('hr_admin_pw');loadFb()});box.appendChild(o);return}
+async function loadFb(){const box=$('fbl');box.textContent='Carregant…';
+ try{const rows=await paged('feedback?select=name,msg,fighter,created_at&order=created_at.desc');box.textContent='';
+  if(!rows.length){box.appendChild(el('p','note','Encara no hi ha cap suggeriment. Si n’hi hauria d’haver, potser falta l’SQL que deixa llegir-los.'));return}
   box.appendChild(el('p','note',rows.length+' suggeriments, els més nous primer.'));
   for(const f of rows){const c=el('div','fb');const h=el('div','h');const nm=el('b',null,f.name||'Anònim');const ent=String(f.fighter||'').split('#')[0].replace(/^(?:[SZ]\||D\|\d+\|)/,'');h.append(nm,el('span',null,(ent?ent+' · ':'')+new Date(f.created_at).toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));c.append(h,el('p',null,f.msg));box.appendChild(c)}
  }catch(e){box.textContent='';box.appendChild(el('p','err','No s’han pogut carregar: '+String(e.message||e).slice(0,200)))}}
-$('go').addEventListener('click',()=>{const v=$('pw').value.trim();if(!v){$('pwe').textContent='Escriu la contrasenya';return}localStorage.setItem('hr_admin_pw',v);$('pwe').textContent='';loadFb()});
 loadStats();
 }
 </script>
