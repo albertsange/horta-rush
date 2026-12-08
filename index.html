@@ -510,7 +510,7 @@ function damage(e,d,dir,src){
   if(fo(e)<0&&!SETGE){const n=1+DIFF;for(let k=0;k<n;k++){const rt=k%2===0,x=rt?camX+W+30:camX-30,a=spawn(DIFF>=1&&k===n-1?'p':'b',x,12+Math.random()*(BAND-24),-1);if(lock)lock.w.push(a)}say(camX+W/2,GT-120,'Reforços!','#ffcf9a',true)}}
  if(e.hp<=0)kill(e,dir);
 }
-let hstop=0,startLog='';
+let hstop=0,startLog='',menuTopL=0;
 const WSFX={0:[1400,'triangle',.05],1:[1100,'triangle',.06],2:[1700,'square',.03],3:[160,'square',.09],4:[330,'square',.1],7:[240,'sawtooth',.06],8:[760,'square',.04],9:[620,'sawtooth',.07],10:[210,'triangle',.08]};
 function wsfx(i){const w=WSFX[i];if(!w||!sfxOn)return;tone(w[0],w[2],w[1],.045,-w[0]*.35);if(i===4)setTimeout(()=>tone(1320,.12,'triangle',.025),25)}
 function wasStHit(e){return e.stun>0}
@@ -2504,7 +2504,8 @@ function drawTuto(){const T=TSET||TUTO,pg=T[Math.min(tutoP,T.length-1)];ctx.fill
 function drawMenus(){TQ=[];
  ctx.fillStyle='rgba(8,6,22,.8)';ctx.fillRect(0,0,W,VH);const blink=(tick>>4)%2;
  if(state==='title'){
-  const ey=Math.max(70,Math.min(VH*.13,VH-470));escut(W/2,ey+Math.sin(tick/30)*3,Math.min(46,VH*.06));
+  if(tick%20===0||!menuTopL){const m=$('menu');if(m&&!m.classList.contains('off')){const r=m.getBoundingClientRect(),c=cv.getBoundingClientRect();menuTopL=(r.top-c.top)/S}}
+  const ey=menuTopL?Math.max(98,Math.min((menuTopL+70)/2-35,menuTopL-130)):Math.max(70,Math.min(VH*.13,VH-470));escut(W/2,ey+Math.sin(tick/30)*3,Math.min(46,VH*.06));
   ctx.textAlign='center';outlined('HORTA RUSH',W/2+3,ey+86,'#7a2a00','bold 28px "Press Start 2P",monospace');outlined('HORTA RUSH',W/2,ey+83,'#ff8a2a','bold 28px "Press Start 2P",monospace');
   lines([['L’últim metro a Mundet','#ffd23f','10px "Press Start 2P",monospace']],ey+110,0);
   {const nm=myName?'Hola, '+myName+'!':'';ctx.textAlign='left';outlined('🪙 '+UP.coins,14,24,'#ffd23f','9px "Press Start 2P",monospace');ctx.textAlign='right';if(nm)outlined(nm,W-52,24,'#9fd8ff','8px "Press Start 2P",monospace')}
