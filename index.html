@@ -131,6 +131,22 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #pch .md2.on{border-color:#ffd23f;background:rgba(255,210,63,.1);color:#e8e6f8}#pch .md2.on b{color:#ffd23f}
 #pch .md2 .ic{font-size:18px;filter:grayscale(1);opacity:.4}#pch .md2.on .ic{filter:none;opacity:1}
 .shr{display:block;width:100%;min-height:52px;margin:12px 0 0;border:0;border-radius:4px;background:#25d366;color:#04230f;font:400 11px 'Press Start 2P',monospace;box-shadow:0 4px 0 rgba(0,0,0,.45);cursor:pointer}
+
+/* title menu: one hero action, a promoted upcoming mode, three compact modes and an icon bar */
+#menu{gap:10px!important}
+#menu #okB{min-height:64px;background:#3a1626;flex-direction:column;gap:5px;box-shadow:inset 0 0 0 3px #0b0a1a,inset 0 0 0 5px #ff5a5a,inset 0 -7px 0 rgba(0,0,0,.32)!important}
+#menu #okB b{color:#ffd0d0;font-size:11px}#menu #okB small{color:#ffb3b3;opacity:1}
+#menu .soon{position:absolute;top:8px;right:8px;background:#ffd23f;color:#1a1300;font:400 7px 'Press Start 2P',monospace;font-style:normal;padding:4px 6px;box-shadow:0 2px 0 #000;animation:pp 1.4s steps(2) infinite}
+#menu .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#menu .modes button{flex-direction:column;gap:6px;min-height:62px;padding:8px 2px}
+#menu .modes em,#menu .mbar em{font-style:normal;font-size:18px;line-height:1}
+#menu .modes b{font-size:8px!important}
+#menu #dayB{width:auto;margin:0;background:#2a6fb0}#menu #duelB{background:#b0368f}#menu #zB{background:#8a5a2a}
+#menu .mbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#menu .mbar button{flex-direction:column;gap:5px;min-height:56px!important;padding:6px 2px;background:#262046!important;color:#cfcfe0!important;font-size:7px!important}
+#menu .mbar span{font-size:6px!important;letter-spacing:0}
+#menu #rk{width:auto;font-size:7px!important}
+#menu #chN{position:absolute;top:6px;right:6px}
 </style>
 </head>
 <body>
@@ -148,22 +164,20 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 <button id="shopB" class="off">🪙 Botiga</button>
 <button id="backB" class="px off">◀ MENÚ</button>
 <div id="menu" class="off">
-<button id="playB" class="px mb">▶ JUGAR<small>Història · 25 nivells + pròrroga</small></button>
-<button id="reptB" class="px"><b>⚔️ REPTA UN COL·LEGA</b><small>Batalla en línia · envia-li l’enllaç</small></button>
-<button id="dayB" class="px"><b>📅 NIVELL DEL DIA</b><small id="daySub">El mateix nivell per a tothom · rànquing d’avui</small></button>
-<button id="zB" class="px"><b>🪵 SETGE</b><small>Defensa les Cotxeres · sol o en equip</small></button>
-<div class="mg">
-<button id="duelB" class="px"><b>⚔️ BATALLA</b><small>Tots contra tots en línia</small></button>
-<button id="chB" class="px"><b>🎯 REPTES</b><small>3 de nous cada dia</small><i id="chN" class="off"></i></button>
+<button id="playB" class="px mb">▶ JUGAR<small>Història · 25 nivells</small></button>
+<button id="okB" class="px"><i class="soon">AVIAT</i><b>🏚️ HORTA OKUPADA</b><small>Okupa pisos turístics, guanya l’entitat amb més pisos!</small></button>
+<div class="modes">
+<button id="dayB" class="px"><em>📅</em><b>DEL DIA</b></button>
+<button id="duelB" class="px"><em>⚔️</em><b>BATALLA</b></button>
+<button id="zB" class="px"><em>🪵</em><b>SETGE</b></button>
 </div>
-<div class="mg">
-<button id="mshopB" class="px"><b>🪙 BOTIGA</b><small>Armes i millores</small></button>
-<button id="rk" class="px"><b>🏆 RÀNQUING</b><small id="rkS">Qui mana al barri</small></button>
+<div class="mbar">
+<button id="mshopB" class="px"><em>🪙</em><span>BOTIGA</span></button>
+<button id="rk" class="px"><em>🏆</em><span>RÀNQUING</span><small id="rkS" class="off"></small></button>
+<button id="chB" class="px"><em>🎯</em><span>REPTES</span><i id="chN" class="off"></i></button>
+<button id="optB" class="px"><em>⚙️</em><span>OPCIONS</span></button>
 </div>
-<div class="mg3">
-<button id="howB" class="px">❓<span>AJUDA</span></button>
-<button id="optB" class="px">⚙️<span>OPCIONS</span></button>
-</div>
+<button id="reptB" class="off"></button><button id="howB" class="off"></button>
 </div>
 <div id="panel" class="off"><div id="card">
 <h2 id="ptitle">Rànquing</h2>
@@ -917,6 +931,7 @@ function openOpt(){showPanel('opt');$('ptitle').textContent='⚙️ Opcions';$('
  row('Efectes de so','Cops, monedes, explosions…',()=>sfxOn,()=>{sfxOn=!sfxOn;lsSet('hortarush.sfx',sfxOn?1:0)});
  row('Filtre retro','Colors de consola antiga. Fa anar el joc més lent: es nota en tornar a obrir el joc.',()=>lsGet('hortarush.retro',0)===1,()=>{lsSet('hortarush.retro',lsGet('hortarush.retro',0)===1?0:1)});
  if(!IS_APP)row('Instal·la l’app','Icona al mòbil i pantalla completa',()=>0,()=>{showInstall()},()=>'COM?');
+ row('Ajuda','Com es juga, controls i modes',()=>0,()=>{$('howB').click()},()=>'VEURE');
  row('Secrets','Objectes amagats als nivells · '+SECRETS.filter(x=>secFound(x.id)).length+'/'+SECRETS.length,()=>0,()=>{secretsBox()},()=>'PISTES');
  row('Suggeriments','Què t’agradaria que hi hagués al joc?',()=>0,()=>{showFeedback(1)},()=>'ESCRIU');
  row('Vibració','Quan et peguen o beus Hortenca',()=>lsGet('hortarush.vib',1),()=>{lsSet('hortarush.vib',lsGet('hortarush.vib',1)?0:1);buzz(60)});
@@ -1095,6 +1110,7 @@ function zDrawPrompt(){zBtn=null;
  const sp=zNear;if(!sp)return;const [n,c]=zSpotLabel(sp);const owned=sp.k==='wep'&&p.owned.has(sp.wi)&&WEPS[sp.wi].k==='m'||sp.k==='perk'&&p.perks&&p.perks.has(sp.id);
  const txt=owned?'JA HO TENS':(sp.k==='wep'&&sp.wi>=5&&p.owned.has(sp.wi)?'RECARREGA':'COMPRA')+' · '+c+' 💰';
  const w=250,h=34,x=W/2-w/2,y=GT-172;zBtn={x,y,w,h};pxBtn(x,y,w,h,owned?'#3a3266':zCash>=c?'#2fa84f':'#7a3a3a',(tick>>4)%2&&!owned);ctx.textAlign='center';outlined(n,W/2,y+13,'#fff','7px "Press Start 2P",monospace');outlined(txt,W/2,y+27,'#ffd23f','8px "Press Start 2P",monospace')}
+$('okB').addEventListener('click',e=>{e.stopPropagation();unlockAudio();logEv('okupa');infoPop('🏚️ HORTA OKUPADA',['**PRÒXIMAMENT!**','Okupa pisos turístics, guanya l’entitat amb més pisos!','Un mode nou on cada entitat lluita per fer-se seus els pisos turístics del barri. Estigues atent/a…'],[],null,'TINC GANES!')});
 $('dayB').addEventListener('click',e=>{e.stopPropagation();unlockAudio();const d=dailyDef();infoPop('📅 NIVELL DEL DIA',['Avui: **'+LEVELS[d.lv].n+'** en dificultat **Difícil**.','Arma obligatòria: **'+WEPS[d.w].n+'**. '+d.mod.t,'Tothom juga el mateix nivell. El rànquing es reinicia cada dia a mitjanit.'],[],()=>{selMode='daily';state='select';rkEl.classList.add('off')},'TRIA ENTITAT')});
 $('zB').addEventListener('click',e=>{e.stopPropagation();unlockAudio();if(!lsGet('hortarush.tuto_z',0))showTuto(ZTUTO,()=>{lsSet('hortarush.tuto_z',1);state='title';openDuelMenu('coop')});else openDuelMenu('coop')});
 
