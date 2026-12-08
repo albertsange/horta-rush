@@ -431,7 +431,7 @@ function startLevel(i){
  frames=0;lock=null;camX=0;shake=0;goT=0;banner={s:'NIVELL '+(i+1),s2:LV.n,t:170};{const z=typeof zoneOf==='function'?zoneOf(i):0;MKEY=Math.pow(2,[0,2,-3,5,-2,3,-5,7,-4,1,0][Math.max(0,z)]/12)}if(!SETGE&&!SURV&&p)setTimeout(()=>logEv('start'),0);
  deco=makeDeco(LV.th,LV.len,101+i*17);
  lvStats={kills:kills,score:score};
- for(const k of LV.keys)items.push({k:'key',g:k.g,x:k.x,y:k.y,f:k.f});npcSetup();
+ for(const k of LV.keys)items.push({k:'key',g:k.g,x:k.x,y:k.y,f:k.f});if(!SETGE&&!SURV)for(const S of SECRETS)if(S.l===i&&!secFound(S.id))items.push({k:'sec',sid:S.id,x:S.x,y:S.y,f:S.f});npcSetup();
  evq=[];const pool=[...LV.ev];const n=pool.length?(Math.random()<.6?1:2):0;
  for(let k=0;k<n;k++){const t=pool.splice((Math.random()*pool.length)|0,1)[0];if(t)evq.push({type:t,x:Math.round(LV.len*(.45+Math.random()*.3)),done:0})}if(LV.evf)evq.unshift({type:LV.evf,x:Math.round(LV.len*.2),done:0});carts=[];cartT=240;drops=[];dropT=300;
  if(UP.carnet&&!LV.bar&&lvl>CAST_I&&!lsGet('hortarush.i_carnet',0)){lsSet('hortarush.i_carnet',1);setTimeout(()=>{if(state==='play')banner={s:'🎫 CARNET DE SOCI',s2:'Toca ETXEKOA per cridar el Juan i la Rosa',t:300}},3200)}
@@ -671,7 +671,7 @@ function update(){
  if(emb>0)emb--;for(const b of bolts)b.t--;bolts=bolts.filter(b=>b.t>0);if(flash>0)flash--;
  // items
  if(p.mag)for(const it of items)if(it.k==='coin'&&sameF(p,it)&&Math.abs(p.x-it.x)<110){it.x+=Math.sign(p.x-it.x)*Math.min(4,Math.abs(p.x-it.x));it.y+=Math.sign(p.y-it.y)*Math.min(2,Math.abs(p.y-it.y))}
- for(const it of items){if(!p.cl&&sameF(p,it)&&Math.abs(p.x-it.x)<18&&Math.abs(p.y-it.y)<16){it.got=1;sfx.pick();
+ for(const it of items){if(!p.cl&&sameF(p,it)&&Math.abs(p.x-it.x)<18&&Math.abs(p.y-it.y)<16){it.got=1;sfx.pick();if(it.k==='sec'){findSecret(it.sid);continue}
   if(isCG()){if(net)net.send('pick',{t:it.id});continue}
   if(it.k==='tob'){p.tob+=2;say(it.x,base(it)+it.y-40,'+2 paquets','#ffd23f')}
   else if(it.k==='zp')zPower(it.pw,it);
@@ -917,7 +917,7 @@ function openOpt(){showPanel('opt');$('ptitle').textContent='⚙️ Opcions';$('
  row('Efectes de so','Cops, monedes, explosions…',()=>sfxOn,()=>{sfxOn=!sfxOn;lsSet('hortarush.sfx',sfxOn?1:0)});
  row('Filtre retro','Colors de consola antiga. Fa anar el joc més lent: es nota en tornar a obrir el joc.',()=>lsGet('hortarush.retro',0)===1,()=>{lsSet('hortarush.retro',lsGet('hortarush.retro',0)===1?0:1)});
  if(!IS_APP)row('Instal·la l’app','Icona al mòbil i pantalla completa',()=>0,()=>{showInstall()},()=>'COM?');
- row('Codi secret','Has trobat un codi pel barri?',()=>0,()=>{codeBox('')},()=>'ENTRA');
+ row('Secrets','Objectes amagats als nivells · '+SECRETS.filter(x=>secFound(x.id)).length+'/'+SECRETS.length,()=>0,()=>{secretsBox()},()=>'PISTES');
  row('Suggeriments','Què t’agradaria que hi hagués al joc?',()=>0,()=>{showFeedback(1)},()=>'ESCRIU');
  row('Vibració','Quan et peguen o beus Hortenca',()=>lsGet('hortarush.vib',1),()=>{lsSet('hortarush.vib',lsGet('hortarush.vib',1)?0:1);buzz(60)});
  row('Nom','Surt al rànquing',()=>myName||'—',()=>openName(()=>{openOpt()}),v=>'CANVIA');
@@ -1132,12 +1132,18 @@ const CODES={'043692d4':{c:150,hat:'boina'},'5dd2bd61':{c:100,hat:'lloro'},'75d2
 function fnv(t){let h=2166136261;for(const b of new TextEncoder().encode(t)){h^=b;h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,'0')}
 function redeem(code){const k=fnv(String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,''));const r=CODES[k];if(!r)return{err:'Aquest codi no existeix 🤔'};UP.codes=Array.isArray(UP.codes)?UP.codes:[];if(UP.codes.includes(k))return{err:'Aquest codi ja l’has fet servir'};
  UP.codes.push(k);if(r.c)UP.coins+=r.c;if(r.hat){UP.hats=Array.isArray(UP.hats)?UP.hats:[];if(!UP.hats.includes(r.hat))UP.hats.push(r.hat)}saveUP();logEv('code',{code:k});return{ok:'+'+(r.c||0)+' 🪙'+(r.hat?' i el complement «'+(HATS[r.hat]?HATS[r.hat].n:r.hat)+'»':'')}}
-function codeBox(pre){if($('fb'))return;const o=document.createElement('div');o.id='fb';const c=document.createElement('div');c.className='fbc';const t=document.createElement('h3');t.textContent='🔑 CODI SECRET';const pp=document.createElement('p');pp.textContent='Els codis s’amaguen pel barri: als bars, a la Festa Major… Cada codi només es pot fer servir un cop.';
- const ta=document.createElement('input');ta.maxLength=24;ta.style.cssText='width:100%;box-sizing:border-box;background:#0b0a1a;color:#fff;border:0;box-shadow:inset 0 0 0 2px #5a4f9a;padding:12px;font:16px system-ui,sans-serif;text-transform:uppercase';ta.value=pre||'';
- const st=document.createElement('small');const go=document.createElement('button');go.className='px';go.textContent='ACTIVA';const no=document.createElement('button');no.className='px no';no.textContent='TANCA';no.addEventListener('click',()=>o.remove());
- go.addEventListener('click',()=>{const r=redeem(ta.value);st.style.color=r.ok?'#7cf29a':'#ff8a8a';st.textContent=r.ok?'🎉 '+r.ok:r.err;if(r.ok){tone(880,.1,'square',.05);tone(1320,.15,'square',.05);go.disabled=true}});
- const bt=document.createElement('div');bt.className='fbb';bt.append(no,go);c.append(t,pp,ta,st,bt);o.appendChild(c);document.body.appendChild(o);if(pre)setTimeout(()=>go.click(),300)}
-{const m=/[?&]codi=([A-Za-z0-9]+)/.exec(location.search);if(m){setTimeout(()=>codeBox(m[1]),1500);try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
+const SECRETS=[{id:'3e87fdeb',l:6,x:292,y:10,f:0,n:'El mocador de la Bugadera',hint:'A l’Ateneu La Bugadera, dalt de la passarel·la, a l’altra punta de la clau…'},
+ {id:'043692d4',l:13,x:1488,y:8,f:0,n:'La boina de l’Etxekoa',hint:'A la Plaça Castelao, al final de la terrassa de dalt…'},
+ {id:'5dd2bd61',l:14,x:1290,y:8,f:0,n:'El lloro del Quimet',hint:'Al Quimet d’Horta, el lloro s’amaga allà on no arriba ningú…'},
+ {id:'75d21e53',l:16,x:1548,y:10,f:1,n:'El tresor de la Festa Major',hint:'Al Ball de l’Envelat, dalt de l’últim escenari, ben al racó…'},
+ {id:'01dcea7d',l:23,x:262,y:10,f:0,n:'L’últim quinto de Mundet',hint:'A l’estació de Mundet, a l’andana de dalt, just on comença…'}];
+function secFound(id){return Array.isArray(UP.codes)&&UP.codes.includes(id)}
+function findSecret(id){if(secFound(id))return;const r=CODES[id],S=SECRETS.find(x=>x.id===id);if(!r||!S)return;UP.codes=Array.isArray(UP.codes)?UP.codes:[];UP.codes.push(id);if(r.hat){UP.hats=Array.isArray(UP.hats)?UP.hats:[];if(!UP.hats.includes(r.hat))UP.hats.push(r.hat)}if(r.c)giveCoins(r.c);saveUP();logEv('secret',{code:id});
+ banner={s:'🔑 SECRET TROBAT!',s2:S.n+' · +'+(r.c||0)+' 🪙'+(r.hat?' + complement':''),t:260};flash=6;shake=4;burst(p.x,sy(p)-40,'#ffd23f',26,4);[523,659,784,1047].forEach((f,k)=>setTimeout(()=>tone(f,.12,'square',.05),k*90))}
+function secretsBox(){if($('fb'))return;const o=document.createElement('div');o.id='fb';const c=document.createElement('div');c.className='fbc';c.style.maxHeight='80vh';c.style.overflowY='auto';const n=SECRETS.filter(x=>secFound(x.id)).length;
+ const t=document.createElement('h3');t.textContent='🔑 SECRETS '+n+'/'+SECRETS.length;const pp=document.createElement('p');pp.textContent='Hi ha objectes daurats amagats en alguns nivells. Si els trobes, guanyes monedes i complements que no es poden comprar.';c.append(t,pp);
+ for(const S of SECRETS){const f=secFound(S.id),r=CODES[S.id];const d=document.createElement('div');d.style.cssText='padding:8px 0;border-top:1px solid #2a2450;font-size:8px;line-height:1.6';const b=document.createElement('b');b.style.cssText='display:block;font-weight:400;color:'+(f?'#7cf29a':'#ffd23f');b.textContent=f?'✅ '+S.n:'❓ ???';const sm=document.createElement('small');sm.style.cssText='display:block;color:#c9c9e0;margin:2px 0 0;min-height:0';sm.textContent=f?'+'+(r.c||0)+' 🪙'+(r.hat?' i «'+HATS[r.hat].n+'»':''):'Pista: '+S.hint;d.append(b,sm);c.appendChild(d)}
+ const ok=document.createElement('button');ok.className='px';ok.textContent='TANCA';ok.addEventListener('click',()=>o.remove());const bt=document.createElement('div');bt.className='fbb';bt.style.gridTemplateColumns='1fr';bt.appendChild(ok);c.appendChild(bt);o.appendChild(c);o.addEventListener('click',e=>{if(e.target===o)o.remove()});document.body.appendChild(o)}
 setTimeout(()=>logEv('open',{standalone:(matchMedia&&matchMedia('(display-mode: standalone)').matches)?1:0}),2500);
 
 
@@ -1299,7 +1305,7 @@ function renderShop(){if(state==='clear'&&p&&!SETGE&&!SURV)return renderRunShop(
   if(UP.gun)row(ICON.tank,'Dipòsit gran','Hi cap més aigua a la pistola',UP.gun-1,1,150,()=>UP.gun=2)}
  else if(shopTab==='est'){h('Complements (per a totes les entitats)');UP.hats=Array.isArray(UP.hats)?UP.hats:[];const maxL=Math.max(...CHARS.map(c=>entLv(c.id)));
   const nh=document.createElement('div');nh.className='row';const t0=document.createElement('div');t0.innerHTML='<b>Sense complement</b><small>Tal com vas</small>';const b0=document.createElement('button');b0.textContent=!UP.hat?'POSAT ✓':'TREU';b0.disabled=!UP.hat;b0.addEventListener('click',()=>{UP.hat='';saveUP();renderShop()});nh.append(icon(()=>{}),t0,b0);box.appendChild(nh);
-  for(const [k,H] of Object.entries(HATS)){const own=UP.hats.includes(k);const r=document.createElement('div');r.className='row';const cv=icon(()=>{ctx.translate(0,18);ctx.scale(1.4,1.4);human({...SKIN[c.id]},0,.45,null,false);drawHat(k)});const t=document.createElement('div');const b=document.createElement('b');b.textContent=H.n;const sm2=document.createElement('small');sm2.textContent=H.code?(own?'L’has aconseguit amb un codi secret':'🔑 Només amb un codi secret'):H.req?'Cal tenir una entitat al nivell '+H.req:'Es veu a totes les partides';t.append(b,sm2);const bt=document.createElement('button');
+  for(const [k,H] of Object.entries(HATS)){const own=UP.hats.includes(k);const r=document.createElement('div');r.className='row';const cv=icon(()=>{ctx.translate(0,18);ctx.scale(1.4,1.4);human({...SKIN[c.id]},0,.45,null,false);drawHat(k)});const t=document.createElement('div');const b=document.createElement('b');b.textContent=H.n;const sm2=document.createElement('small');sm2.textContent=H.code?(own?'L’has trobat en un nivell secret':'🔑 Amagat en algun nivell (mira Opcions → Secrets)'):H.req?'Cal tenir una entitat al nivell '+H.req:'Es veu a totes les partides';t.append(b,sm2);const bt=document.createElement('button');
    if(UP.hat===k){bt.textContent='POSAT ✓';bt.disabled=true}else if(own){bt.textContent='POSA-T’HO';bt.addEventListener('click',()=>{UP.hat=k;saveUP();tone(700,.05,'square',.04);renderShop()})}else if(H.code){bt.textContent='🔑';bt.disabled=true}else if(H.req&&maxL<H.req){bt.textContent='🔒 Nv '+H.req;bt.disabled=true;bt.style.fontSize='7px'}else{bt.textContent=H.c+' 🪙';bt.disabled=UP.coins<H.c;bt.addEventListener('click',()=>{if(UP.coins<H.c)return;UP.coins-=H.c;UP.hats.push(k);UP.hat=k;saveUP();prog('buy',1);sfx.wep();renderShop()})}
    r.append(cv,t,bt);box.appendChild(r)}}
  else{h('Per gastar quan vulguis');
@@ -2359,7 +2365,8 @@ function drawItem(it){
  const x=it.x,y=base(it)+it.y-10+Math.sin(tick/10+it.x)*2;if(!inView(x-20,x+20))return;shadow(x,base(it)+it.y,8);
  const gl=ctx.createRadialGradient(x,y,1,x,y,18);gl.addColorStop(0,it.k==='beer'?'rgba(120,255,140,.6)':'rgba(255,230,120,.55)');gl.addColorStop(1,'rgba(255,230,120,0)');ctx.fillStyle=gl;ctx.fillRect(x-18,y-18,36,36);
  ctx.save();ctx.translate(x,y);
- if(it.k==='coin'){const c=Math.abs(Math.cos(tick/12+it.x));ctx.fillStyle='#d4a52a';ctx.beginPath();ctx.ellipse(0,0,Math.max(1,7*c),7,0,0,7);ctx.fill();ctx.fillStyle='#ffe066';ctx.beginPath();ctx.ellipse(0,0,Math.max(.5,4.5*c),4.5,0,0,7);ctx.fill()}
+ if(it.k==='sec'){const g=.5+.5*Math.sin(tick/8);ctx.fillStyle='rgba(255,210,63,'+(.18+.2*g)+')';ctx.beginPath();ctx.arc(0,-4,14+3*g,0,7);ctx.fill();ctx.rotate(Math.sin(tick/15)*.25);ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(-4,-4,5,0,7);ctx.fill();ctx.fillStyle='#0b0a1a';ctx.beginPath();ctx.arc(-4,-4,2,0,7);ctx.fill();ctx.fillStyle='#ffd23f';ctx.fillRect(0,-5.5,11,3);ctx.fillRect(7,-3,2,4);ctx.fillRect(10,-3,2,3);if(tick%10===0)parts.push({x:it.x+(Math.random()-.5)*20,y:base(it)+it.y-10-Math.random()*16,vx:0,vy:-.4,t:20,c:'#fff7b0'})}
+ else if(it.k==='coin'){const c=Math.abs(Math.cos(tick/12+it.x));ctx.fillStyle='#d4a52a';ctx.beginPath();ctx.ellipse(0,0,Math.max(1,7*c),7,0,0,7);ctx.fill();ctx.fillStyle='#ffe066';ctx.beginPath();ctx.ellipse(0,0,Math.max(.5,4.5*c),4.5,0,0,7);ctx.fill()}
  else if(it.k==='beer'){ctx.translate(0,13);birra(.4)}
  else if(it.k==='zp'){const Z=ZPW[it.pw];ctx.fillStyle='#0b0a1a';ctx.fillRect(-11,-11,22,22);ctx.fillStyle=Z.c;ctx.fillRect(-9,-9,18,18);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-9,-9,18,4);ctx.textAlign='center';outlined(Z.i,0,4,'#fff','8px "Press Start 2P",monospace');if(it.t<180&&(tick>>3)%2)ctx.globalAlpha=.3}
  else if(it.k==='key'){ctx.scale(1.4,1.4);ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(-4,0,4,0,7);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(-4,0,1.6,0,7);ctx.fill();ctx.fillStyle='#f2c14e';ctx.fillRect(0,-1.2,9,2.4);ctx.fillRect(6,1,2,3);ctx.fillRect(3,1,2,2)}
