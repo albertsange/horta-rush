@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0a1a">
+<title>Horta Rush · Tauler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0a1a;--card:#17132e;--line:#2a2450;--tx:#eeeaff;--mu:#a9a4d0;--y:#ffd23f;--g:#7cf29a;--r:#ff6a6a;--p:#c9a0ff;--b:#4ad7ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 14px 40px}
+h1{font:400 14px 'Press Start 2P',monospace;color:var(--y);margin:4px 0 4px}
+.sub{color:var(--mu);font-size:12px;margin:0 0 14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
+.tabs button{font:400 10px 'Press Start 2P',monospace;padding:12px 4px;border:0;background:var(--card);color:var(--mu);box-shadow:inset 0 0 0 2px var(--line)}
+.tabs button.on{background:var(--y);color:#1a1300}
+.card{background:var(--card);box-shadow:inset 0 0 0 2px var(--line);padding:14px;margin-bottom:12px}
+.card h2{font:400 10px 'Press Start 2P',monospace;color:var(--p);margin:0 0 12px;line-height:1.5}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);box-shadow:inset 0 0 0 2px var(--line);padding:12px}
+.kpi b{display:block;font:400 18px 'Press Start 2P',monospace;color:var(--y);margin-bottom:6px}
+.kpi span{font-size:12px;color:var(--mu)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;background:var(--b);min-height:2px;position:relative}
+.bars div.today{background:var(--y)}
+.blab{display:flex;gap:3px;font-size:9px;color:var(--mu);margin-top:4px}.blab span{flex:1;text-align:center}
+.hb{display:grid;grid-template-columns:minmax(0,9em) 1fr 3.4em;gap:8px;align-items:center;margin:6px 0;font-size:12px}
+.hb i{display:block;height:12px;background:var(--b)}
+.hb em{font-style:normal;text-align:right;color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-weight:600;color:var(--mu);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}th:first-child{text-align:left}
+td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}td:first-child{text-align:left}
+td.bad{color:var(--r);font-weight:700}td.ok{color:var(--g)}
+.fb{background:var(--card);box-shadow:inset 0 0 0 2px var(--line);padding:12px;margin-bottom:8px}
+.fb .h{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mu);margin-bottom:6px}
+.fb .h b{color:var(--y);font-weight:600}
+.fb p{margin:0;white-space:pre-wrap;word-break:break-word}
+input{width:100%;font:16px system-ui;padding:12px;background:var(--bg);color:var(--tx);border:0;box-shadow:inset 0 0 0 2px var(--line);margin:8px 0}
+.btn{font:400 10px 'Press Start 2P',monospace;padding:14px;border:0;background:var(--g);color:#0b2a14;width:100%}
+.note{color:var(--mu);font-size:12px}
+.err{color:var(--r);font-size:13px}
+.off{display:none}
+.rf{float:right;font:400 9px 'Press Start 2P',monospace;background:none;border:0;color:var(--b);padding:6px}
+</style>
+</head>
+<body>
+<button class="rf" id="rf">↻ ACTUALITZA</button>
+<h1>HORTA RUSH</h1>
+<p class="sub" id="upd">Tauler privat · carregant…</p>
+<div class="tabs"><button class="on" data-t="st">📊 ESTADÍSTIQUES</button><button data-t="fb">💬 SUGGERIMENTS</button></div>
+
+<section id="st">
+ <div class="kpis" id="kpis"></div>
+ <div class="card"><h2>Partides cada dia (últims 14)</h2><div class="bars" id="days"></div><div class="blab" id="daysl"></div></div>
+ <div class="card"><h2>On es queda la gent (Història)</h2><p class="note">De la gent que comença cada nivell, quanta el passa. En vermell, els nivells on es mor més de la meitat.</p><table id="funnel"></table></div>
+ <div class="card"><h2>Entitats més triades (7 dies)</h2><div id="ents"></div></div>
+ <div class="card"><h2>Dificultat (7 dies)</h2><div id="diffs"></div></div>
+ <div class="card"><h2>Modes de joc (7 dies)</h2><div id="modes"></div></div>
+ <div class="card"><h2>Altres</h2><div id="other"></div></div>
+</section>
+
+<section id="fb" class="off">
+ <div class="card" id="lock"><h2>🔒 Contrasenya</h2><p class="note">La que vas posar a l'SQL de Supabase. Es guarda només en aquest mòbil.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Contrasenya"><button class="btn" id="go">ENTRA</button><p class="err" id="pwe"></p></div>
+ <div id="fbl"></div>
+</section>
+
+<script>
+{
+const SB='https://ckcfvpcqaniukvfkopey.supabase.co',KEY='sb_publishable_Tp7RaCiUeM42JDChYPBK4w_jnnA3SvE';
+const H={apikey:KEY};
+const $=id=>document.getElementById(id);
+const ENT={arraner:'Arraners',roser:'Roser Vallhonesta',xango:'Xangó',reducte:'Reducte',horteres:'Horteres',queixal:'Queixal',sanfran:'Sanfran',castell:'Colla Castellera',diables:'Diables'};
+const DIFF=['Normal','Difícil','Hortenc','Bugadera'];
+const LV=['El pis de festes','Carrers d’Horta','Carrer d’Aiguafreda','Bloc 17','Mercat d’Horta','Parc de les Rieres','Ateneu La Bugadera','Laberint d’Horta','Plaça d’Eivissa','Font d’en Fargues','Horts de la Clota','Velòdrom d’Horta','Can Mariner','Plaça Castelao','Quimet d’Horta','Samba Brasil','Ball de l’Envelat','Baixada d’Andròmines','Feliu i Codina','Can Cortada','Camp de la UA Horta','Ctra. de les Aigües','Sant Genís','Estació de Mundet','Cotxeres: la rave'];
+const fmt=n=>Number(n||0).toLocaleString('ca');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('st').classList.toggle('off',b.dataset.t!=='st');$('fb').classList.toggle('off',b.dataset.t!=='fb');if(b.dataset.t==='fb')loadFb()}));
+$('rf').addEventListener('click',()=>{loadStats();if(!$('fb').classList.contains('off'))loadFb()});
+
+async function paged(path){const out=[];for(let k=0;k<30;k++){const r=await fetch(SB+'/rest/v1/'+path+'&limit=1000&offset='+k*1000,{headers:H});if(!r.ok)throw new Error(await r.text());const j=await r.json();out.push(...j);if(j.length<1000)break}return out}
+function hbars(box,rows,col){box.textContent='';const mx=Math.max(1,...rows.map(r=>r[1]));for(const [l,v] of rows){const d=el('div','hb');d.append(el('span',null,l));const i=el('i');i.style.width=Math.max(2,100*v/mx)+'%';if(col)i.style.background=col;d.append(i,el('em',null,fmt(v)));box.appendChild(d)}if(!rows.length)box.appendChild(el('p','note','Encara no hi ha dades.'))}
+const dkey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+
+async function loadStats(){$('upd').textContent='Tauler privat · carregant…';
+ try{const since=new Date(Date.now()-14*864e5).toISOString();
+  const ev=await paged('events?select=ev,lvl,ent,diff,run,mode,created_at,standalone,ok,code&created_at=gte.'+encodeURIComponent(since)+'&order=created_at.asc');
+  const now=Date.now(),d7=now-7*864e5,today=dkey(now);
+  const runs=new Set(),runs7=new Set(),runsT=new Set();let opens7=0,opensT=0,appOpens=0;
+  const byDay={};for(let i=13;i>=0;i--)byDay[dkey(now-i*864e5)]=new Set();
+  const fun={},ents={},diffs={},modes={},sec={};let inst=0,instOk=0,daily=0;
+  for(const e of ev){const t=new Date(e.created_at).getTime(),dk=dkey(t),in7=t>=d7;
+   if(e.run){runs.add(e.run);if(in7)runs7.add(e.run);if(dk===today)runsT.add(e.run);if(byDay[dk])byDay[dk].add(e.run)}
+   if(e.ev==='open'){if(in7)opens7++;if(dk===today)opensT++;if(e.standalone)appOpens++}
+   if(e.ev==='install'){inst++;if(e.ok)instOk++}if(e.ev==='daily')daily++;if(e.ev==='secret')sec[e.code]=(sec[e.code]||0)+1;
+   if(!e.mode&&e.lvl&&['start','clear','die'].includes(e.ev)){const f=fun[e.lvl]||(fun[e.lvl]={start:new Set(),clear:0,die:0});if(e.ev==='start')f.start.add(e.run);else f[e.ev]++}
+   if(in7&&e.ev==='start'&&e.run){const k=e.run;(ents[e.ent]||(ents[e.ent]=new Set())).add(k);(diffs[e.diff]||(diffs[e.diff]=new Set())).add(k);const m=e.mode==='D'?'Nivell del dia':e.mode==='Z'?'Setge':e.mode==='P'?'Pròrroga':'Història';(modes[m]||(modes[m]=new Set())).add(k)}
+   if(in7&&e.ev==='start'&&e.mode==='D'){}
+  }
+  const kp=$('kpis');kp.textContent='';for(const [v,l] of [[runsT.size,'partides avui'],[opensT,'cops obert avui'],[runs7.size,'partides en 7 dies'],[opens7,'cops obert en 7 dies']]){const k=el('div','kpi');k.append(el('b',null,fmt(v)),el('span',null,l));kp.appendChild(k)}
+  const db=$('days'),dl=$('daysl');db.textContent='';dl.textContent='';const ds=Object.entries(byDay),mx=Math.max(1,...ds.map(d=>d[1].size));
+  for(const [k,s] of ds){const b=el('div',k===today?'today':'');b.style.height=Math.max(2,100*s.size/mx)+'%';b.title=k+': '+s.size;db.appendChild(b);dl.appendChild(el('span',null,k.slice(8)))}
+  const ft=$('funnel');ft.textContent='';const hr=el('tr');for(const h of ['Nivell','Comencen','Passen','Moren','% moren'])hr.appendChild(el('th',null,h));ft.appendChild(hr);
+  Object.keys(fun).map(Number).sort((a,b)=>a-b).forEach(l=>{const f=fun[l],st=f.start.size,pc=st?Math.round(100*f.die/st):0;const tr=el('tr');tr.append(el('td',null,l+'. '+(LV[l-1]||'')),el('td',null,fmt(st)),el('td',null,fmt(f.clear)),el('td',null,fmt(f.die)));const c=el('td',pc>=50?'bad':pc<=20?'ok':'',pc+'%');tr.appendChild(c);ft.appendChild(tr)});
+  if(Object.keys(fun).length===0){const tr=el('tr');const td=el('td','note','Encara no hi ha dades.');td.colSpan=5;tr.appendChild(td);ft.appendChild(tr)}
+  hbars($('ents'),Object.entries(ents).map(([k,v])=>[ENT[k]||k,v.size]).sort((a,b)=>b[1]-a[1]));
+  hbars($('diffs'),Object.entries(diffs).map(([k,v])=>[DIFF[+k]||k,v.size]).sort((a,b)=>b[1]-a[1]),'#c86bff');
+  hbars($('modes'),Object.entries(modes).map(([k,v])=>[k,v.size]).sort((a,b)=>b[1]-a[1]),'#7cf29a');
+  hbars($('other'),[['Obertes des de l’app instal·lada',appOpens],['Han instal·lat l’app',instOk],['Han vist com instal·lar-la',inst],['Partides del nivell del dia',daily],['Secrets trobats',Object.values(sec).reduce((a,b)=>a+b,0)]],'#ffd23f');
+  $('upd').textContent='Tauler privat · actualitzat a les '+new Date().toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit'})+' · '+fmt(ev.length)+' esdeveniments';
+ }catch(e){$('upd').textContent='No s’han pogut carregar les estadístiques: '+String(e.message||e).slice(0,160)}}
+
+async function loadFb(){const pw=localStorage.getItem('hr_admin_pw')||'';$('lock').classList.toggle('off',!!pw);if(!pw)return;const box=$('fbl');box.textContent='Carregant…';
+ try{const r=await fetch(SB+'/rest/v1/rpc/get_feedback',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({pass:pw})});if(!r.ok)throw new Error(await r.text());const rows=await r.json();box.textContent='';
+  if(!rows.length){box.appendChild(el('p','note','No hi ha cap suggeriment (o la contrasenya no és correcta).'));const o=el('button','btn','CANVIA LA CONTRASENYA');o.style.marginTop='10px';o.addEventListener('click',()=>{localStorage.removeItem('hr_admin_pw');loadFb()});box.appendChild(o);return}
+  box.appendChild(el('p','note',rows.length+' suggeriments, els més nous primer.'));
+  for(const f of rows){const c=el('div','fb');const h=el('div','h');const nm=el('b',null,f.name||'Anònim');const ent=String(f.fighter||'').split('#')[0].replace(/^(?:[SZ]\||D\|\d+\|)/,'');h.append(nm,el('span',null,(ent?ent+' · ':'')+new Date(f.created_at).toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));c.append(h,el('p',null,f.msg));box.appendChild(c)}
+ }catch(e){box.textContent='';box.appendChild(el('p','err','No s’han pogut carregar: '+String(e.message||e).slice(0,200)))}}
+$('go').addEventListener('click',()=>{const v=$('pw').value.trim();if(!v){$('pwe').textContent='Escriu la contrasenya';return}localStorage.setItem('hr_admin_pw',v);$('pwe').textContent='';loadFb()});
+loadStats();
+}
+</script>
+</body>
+</html>
