@@ -422,7 +422,7 @@ function inRunNow(){return !!(p&&(state==='play'||state==='clear'||state==='duel
 function giveCoins(n){if(inRunNow())UP.pend=(UP.pend|0)+n;else UP.coins+=n;saveUP()}
 function payPend(){const n=UP.pend|0;if(n>0){UP.coins+=n;UP.pend=0;saveUP()}return n}
 if((UP.pend|0)>0){UP.coins+=UP.pend|0;UP.pend=0;try{localStorage.setItem('hortarush.up',JSON.stringify(UP))}catch(e){}}
-function saveUP(){try{localStorage.setItem('hortarush.up',JSON.stringify(UP))}catch(e){}}
+function saveUP(){try{localStorage.setItem('hortarush.up',JSON.stringify(UP))}catch(e){}cloudSoon()}
 function chUp(id){return UP.ch[id]||(UP.ch[id]={hp:0,dmg:0,cd:0,sp:0})}
 function spm(){return 1+.25*((chUp(ch.id).sp)|0)}
 let tutoP=0,tutoNext='select',tip=null,tipsDone=new Set(),hudSlots=[],femT=0,kidFx=0,emb=0,clouds=[],gates=[],btns=[],warns=[],heroQ=[],p=null,dj,enemies=[],items=[],projs=[],parts=[],texts=[],fires=[],waves=[],rings=[],bolts=[],evq=[],ev=null,deco=null;
@@ -443,7 +443,7 @@ function startLevel(i){
  waves=LV.waves.map(w=>({x:w[0],e:w[1]+DD().extra,both:!!w[2],f:w[3]==null?-1:w[3],done:0}));
  gates=LV.gates.map(g=>({x:g.x,open:0,o:0}));btns=LV.btns.map(b=>({...b,on:0}));
  p.x=60;p.y=60;p.f=-1;p.cl=null;p.face=1;p.inv=0;p.spCd=0;p.pow=0;p.kb=0;p.stun=0;p.keys=new Set();p.combo=0;p.comboT=0;p.hitLv=0;p.hint=0;p.fury=0;
- frames=0;lock=null;camX=0;shake=0;goT=0;banner={s:'NIVELL '+(i+1),s2:LV.n,t:170};{const z=typeof zoneOf==='function'?zoneOf(i):0;MKEY=Math.pow(2,[0,2,-3,5,-2,3,-5,7,-4,1,0][Math.max(0,z)]/12)}if(!SETGE&&!SURV&&p)setTimeout(()=>{const k=runId+':'+lvl;if(startLog===k)return;startLog=k;logEv('start')},0);
+ frames=0;lock=null;camX=0;shake=0;goT=0;banner=LV.final?{s:'⚡ LA RAVE FINAL',s2:'Les altres entitats volen la rave. Tomba-les totes!',t:320}:{s:'NIVELL '+(i+1),s2:LV.n,t:170};{const z=typeof zoneOf==='function'?zoneOf(i):0;MKEY=Math.pow(2,[0,2,-3,5,-2,3,-5,7,-4,1,0][Math.max(0,z)]/12)}if(!SETGE&&!SURV&&p)setTimeout(()=>{const k=runId+':'+lvl;if(startLog===k)return;startLog=k;logEv('start')},0);
  deco=makeDeco(LV.th,LV.len,101+i*17);
  lvStats={kills:kills,score:score};
  for(const k of LV.keys)items.push({k:'key',g:k.g,x:k.x,y:k.y,f:k.f});if(!SETGE&&!SURV)for(const S of SECRETS)if(S.l===i&&!secFound(S.id))items.push({k:'sec',sid:S.id,x:S.x,y:S.y,f:S.f});npcSetup();
@@ -453,7 +453,7 @@ function startLevel(i){
  if(i>=2&&Math.random()<.7)items.push({k:'pet',x:Math.round(LV.len*(.15+Math.random()*.2)),y:20+Math.random()*60,f:-1});
  if(i>0&&Math.random()<DD().lvBeer)items.push({k:'beer',x:Math.round(LV.len*(.35+Math.random()*.3)),y:30+Math.random()*50,f:-1});
  if(LV.final){const others=CHARS.filter(c=>c.id!==ch.id&&SKIN[c.id]).sort(()=>Math.random()-.5).slice(0,6);others.forEach((c,k)=>{ET['h_'+c.id]={hp:20,spd:1.45,sc:1.6,pts:2500,beh:'hero',hero:c.id,boss:c.n,skin:c.id};waves.push({x:150+k*200,e:['h_'+c.id].concat(k%2?['p','j']:['b']),both:k%2,f:-1,done:0})});waves.push({x:1380,e:['K','p','j'],both:1,f:-1,done:0});
-  banner={s:'LA RAVE!',s2:'Els altres també volen ser els reis de la pista',t:220}}
+  banner={s:'⚡ LA RAVE FINAL',s2:'Les altres entitats volen la rave. Tomba-les totes!',t:220}}
  state='play';ctlEl.classList.remove('off');rkEl.classList.add('off');
 }
 function spawn(type,x,y,f){
@@ -467,7 +467,7 @@ function beersLeft(){return p?(p.beers|0)+(UP.beer|0):0}
 function drinkH(){if(!p||p.hp<=0||p.pow>0||(state==='duel'&&p.fury>0))return;if((p.beers|0)>0)p.beers--;else if((UP.beer|0)>0){UP.beer--;saveUP()}else return;
  if(state==='duel'){p.fury=360;say(p.x,sy(p)-70,'HORTENCA! Fúria!','#7cf29a',true);sfx.beer()}else{p.pow=480;p.splash=95;sfx.beer();prog('beer',1);buzz([30,40,30])}}
 function drawHBtn(y){hBtn=null;if(!p||p.hp<=0||beersLeft()<=0)return;hBtn={x:W-86,y,w:76,h:24};ctx.fillStyle=p.pow>0||p.fury>0?'rgba(40,80,40,.7)':'rgba(47,168,79,.9)';rr(hBtn.x,hBtn.y,hBtn.w,hBtn.h,6);ctx.fill();ctx.strokeStyle='#7cf29a';ctx.lineWidth=1.5;ctx.stroke();ctx.textAlign='center';outlined('🍺 x'+beersLeft(),hBtn.x+hBtn.w/2,hBtn.y+16,'#fff','8px "Press Start 2P",monospace')}
-function tap(lx,ly){if((state==='play'||state==='duel')&&p&&hBtn&&lx>=hBtn.x&&lx<=hBtn.x+hBtn.w&&ly>=hBtn.y&&ly<=hBtn.y+hBtn.h){drinkH();return}
+function tap(lx,ly){if(state==='title'&&!pmode&&ly<44&&lx>W-200&&lx<W-52&&myName){cloudBox();return}if((state==='play'||state==='duel')&&p&&hBtn&&lx>=hBtn.x&&lx<=hBtn.x+hBtn.w&&ly>=hBtn.y&&ly<=hBtn.y+hBtn.h){drinkH();return}
  if(state==='play'&&p){if(cBtn&&lx>=cBtn.x&&lx<=cBtn.x+cBtn.w&&ly>=cBtn.y&&ly<=cBtn.y+cBtn.h){summonEtxe();return}if(SETGE&&zBtn&&lx>=zBtn.x&&lx<=zBtn.x+zBtn.w&&ly>=zBtn.y&&ly<=zBtn.y+zBtn.h){zBuy();return}for(const sl of hudSlots)if(lx>=sl.x&&lx<=sl.x+sl.w&&ly>=sl.y&&ly<=sl.y+sl.h){p.wi=sl.wi;tone(700,.05,'square',.03);return}return}
  if(state==='title')return;
  if(state==='tuto'){tutoP++;const T=TSET||TUTO;if(tutoP>=T.length){if(T===TUTO)lsSet('hortarush.tuto',1);const d=tutoDone;tutoDone=null;TSET=null;if(d){d();return}state=tutoNext||'select';if(state==='title')rkEl.classList.remove('off')}return}
@@ -686,7 +686,7 @@ function update(){
  if(emb>0)emb--;for(const b of bolts)b.t--;bolts=bolts.filter(b=>b.t>0);if(flash>0)flash--;
  // items
  if(p.mag)for(const it of items)if(it.k==='coin'&&sameF(p,it)&&Math.abs(p.x-it.x)<110){it.x+=Math.sign(p.x-it.x)*Math.min(4,Math.abs(p.x-it.x));it.y+=Math.sign(p.y-it.y)*Math.min(2,Math.abs(p.y-it.y))}
- for(const it of items){if(!p.cl&&sameF(p,it)&&Math.abs(p.x-it.x)<18&&Math.abs(p.y-it.y)<16){it.got=1;sfx.pick();if(it.k==='sec'){findSecret(it.sid);continue}
+ for(const it of items){if(!p.cl&&sameF(p,it)&&Math.abs(p.x-it.x)<18&&Math.abs(p.y-it.y)<16){it.got=1;sfx.pick();itemTip(it.k);if(it.k==='sec'){findSecret(it.sid);continue}
   if(isCG()){if(net)net.send('pick',{t:it.id});continue}
   if(it.k==='tob'){p.tob+=2;say(it.x,base(it)+it.y-40,'+2 paquets','#ffd23f')}
   else if(it.k==='zp')zPower(it.pw,it);
@@ -932,6 +932,7 @@ function openOpt(){showPanel('opt');$('ptitle').textContent='⚙️ Opcions';$('
  row('Efectes de so','Cops, monedes, explosions…',()=>sfxOn,()=>{sfxOn=!sfxOn;lsSet('hortarush.sfx',sfxOn?1:0)});
  row('Filtre retro','Colors de consola antiga. Fa anar el joc més lent: es nota en tornar a obrir el joc.',()=>lsGet('hortarush.retro',0)===1,()=>{lsSet('hortarush.retro',lsGet('hortarush.retro',0)===1?0:1)});
  if(!IS_APP)row('Instal·la l’app','Icona al mòbil i pantalla completa',()=>0,()=>{showInstall()},()=>'COM?');
+ row('☁️ Desa el progrés',lsGet('hortarush.cloud','')?'El teu codi: '+fmtCode(lsGet('hortarush.cloud','')):'Codi per recuperar-ho tot en un altre mòbil',()=>0,()=>{cloudBox()},()=>lsGet('hortarush.cloud','')?'VEURE':'CREA');
  row('Ajuda','Com es juga, controls i modes',()=>0,()=>{$('howB').click()},()=>'VEURE');
  row('Secrets','Objectes amagats als nivells · '+SECRETS.filter(x=>secFound(x.id)).length+'/'+SECRETS.length,()=>0,()=>{secretsBox()},()=>'PISTES');
  row('Suggeriments','Què t’agradaria que hi hagués al joc?',()=>0,()=>{showFeedback(1)},()=>'ESCRIU');
@@ -1174,6 +1175,34 @@ function showInstall(){if(IS_APP||$('fb'))return;if(instEv){instEv.prompt();inst
  pp.innerHTML=IS_IOS?'Tindràs l’icona a la pantalla d’inici i el joc a pantalla completa:<br><br>1. Toca el botó <b>Compartir</b> (el quadrat amb la fletxa ⬆️) de Safari.<br>2. Tria <b>Afegeix a la pantalla d’inici</b>.<br>3. Toca <b>Afegeix</b>.':'Tindràs l’icona a la pantalla d’inici i el joc a pantalla completa:<br><br>1. Obre el menú del navegador (⋮).<br>2. Tria <b>Instal·la l’aplicació</b> o <b>Afegeix a la pantalla d’inici</b>.';
  const ok=document.createElement('button');ok.className='px';ok.textContent='ENTESOS';ok.addEventListener('click',()=>o.remove());const bt=document.createElement('div');bt.className='fbb';bt.style.gridTemplateColumns='1fr';bt.appendChild(ok);c.append(t,pp,bt);o.appendChild(c);document.body.appendChild(o);logEv('install_help')}
 
+
+function rivalsLeft(){return enemies.filter(e=>!e.dead&&!e.gone&&e.d&&e.d.beh==='hero').length+waves.filter(w=>!w.done&&[...w.e].some(x=>String(x).startsWith('h_'))).length}
+/* ===== first-time explanations for things you pick up ===== */
+const ITIPS={food:['🥪 ENTREPÀ','Et cura 1 cor'],beer:['🍺 HORTENCA','Uns segons invencible i pegant el doble'],tob:['🚬 TABAC','Més paquets per llençar amb el botó TABAC: deixen els canis atordits'],coin:['💶 DINERS','Per comprar a la botiga entre nivells'],pet:['🧨 PETARDS','Tria l’arma de petards a dalt i llença’ls: exploten'],key:['🔑 CLAU','Obre la porta tancada d’aquest nivell'],wep:['🗡 ARMA NOVA','Canvia d’arma tocant-la a dalt a l’esquerra'],zp:['⚡ PODER','Un poder especial del Setge']};
+function itemTip(k){const t=ITIPS[k];if(!t)return;const s=lsGet('hortarush.itips',{});if(s[k])return;s[k]=1;lsSet('hortarush.itips',s);toastMsg(t[0],t[1],'#9fd8ff')}
+function itemsHelp(){const L=Object.values(ITIPS).filter(t=>t[0]!=='⚡ PODER').map(t=>'**'+t[0]+'**: '+t[1]);L.push('**🏴 PERILLS**: busos, senglars, testos, llamps… Avisen abans (⚠️ o una ombra a terra) i també fan mal als canis.');L.push('**🔑 SECRETS**: claus daurades amagades en alguns nivells. Mira les pistes a Opcions → Secrets.');infoPop('🎒 QUÈ ÉS CADA COSA',L,[],null,'ENTESOS')}
+/* ===== cloud save with a personal code ===== */
+const CLA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newCode(){const a=new Uint32Array(8);crypto.getRandomValues(a);let c='';for(const v of a)c+=CLA[v%CLA.length];return c}
+function snap(){return{v:1,up:UP,name:myName,lastch:lsGet('hortarush.lastch',''),ach:lsGet('hortarush.ach',null),best:lsGet(BKEY,0),diff:DIFF,itips:lsGet('hortarush.itips',{})}}
+async function cloudPush(){const c=lsGet('hortarush.cloud','');if(!c||!(SB_URL&&SB_KEY))return false;try{const r=await tfetch(SB_URL+'/rest/v1/rpc/save_progress',{method:'POST',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify({p_code:c,p_data:snap()})});return r.ok}catch(e){return false}}
+let cloudT=null;function cloudSoon(){if(!lsGet('hortarush.cloud',''))return;clearTimeout(cloudT);cloudT=setTimeout(cloudPush,6000)}
+async function cloudPull(code){const r=await tfetch(SB_URL+'/rest/v1/rpc/load_progress',{method:'POST',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify({p_code:code})});if(!r.ok)throw 0;return r.json()}
+const fmtCode=c=>c.slice(0,4)+'-'+c.slice(4);
+function cloudBox(){if($('fb'))return;const o=document.createElement('div');o.id='fb';const c=document.createElement('div');c.className='fbc';c.style.maxHeight='85vh';c.style.overflowY='auto';o.appendChild(c);document.body.appendChild(o);
+ const draw=()=>{c.textContent='';const code=lsGet('hortarush.cloud','');const t=document.createElement('h3');t.textContent='☁️ EL TEU PROGRÉS';const pp=document.createElement('p');c.append(t,pp);const st=document.createElement('small');
+  const btn=(txt,bg,fn)=>{const b=document.createElement('button');b.className='px';b.textContent=txt;b.style.cssText='display:block;width:100%;min-height:48px;margin:6px 0;font:400 10px "Press Start 2P",monospace;cursor:pointer;background:'+bg+';color:#0b0a1a';b.addEventListener('click',fn);c.appendChild(b);return b};
+  if(code){pp.textContent='Amb aquest codi recuperes monedes, millores, armes i nivells en un altre mòbil. Es desa sol cada vegada que jugues. Guarda’l bé i no el passis a ningú.';const k=document.createElement('div');k.textContent=fmtCode(code);k.style.cssText='font:400 20px "Press Start 2P",monospace;color:#ffd23f;text-align:center;padding:14px;margin:6px 0;background:#0b0a1a;box-shadow:inset 0 0 0 2px #5a4f9a;letter-spacing:2px;user-select:all';c.appendChild(k);
+   btn('📋 COPIA EL CODI','#ffd23f',()=>{try{navigator.clipboard.writeText(fmtCode(code));st.textContent='Copiat!'}catch(e){st.textContent='Fes una captura de pantalla del codi'}});
+   btn('☁️ DESA ARA','#7cf29a',async()=>{st.textContent='Desant…';st.textContent=await cloudPush()?'Desat ✓':'No s’ha pogut desar. Torna-ho a provar.'})}
+  else{pp.textContent='Ara el progrés només és en aquest mòbil. Crea el teu codi i podràs recuperar-ho tot si canvies de mòbil o esborres el navegador. No cal correu ni contrasenya.';
+   btn('✨ CREA EL MEU CODI','#7cf29a',async()=>{const nc=newCode();lsSet('hortarush.cloud',nc);st.textContent='Creant…';if(await cloudPush()){logEv('cloud_new');draw()}else{lsSet('hortarush.cloud','');st.textContent='Ara mateix no es pot crear el codi. Torna-ho a provar més tard.'}})}
+  c.appendChild(st);const h2=document.createElement('h3');h2.textContent='RECUPERAR UN CODI';h2.style.cssText='margin-top:18px;font-size:10px';const pr=document.createElement('p');pr.textContent='Si ja tenies un codi d’un altre mòbil, posa’l aquí. El que hi ha en aquest mòbil se substituirà.';
+  const inp=document.createElement('input');inp.maxLength=9;inp.placeholder='XXXX-XXXX';inp.style.cssText='width:100%;box-sizing:border-box;background:#0b0a1a;color:#fff;border:0;box-shadow:inset 0 0 0 2px #5a4f9a;padding:12px;font:16px system-ui;text-transform:uppercase;letter-spacing:2px';const st2=document.createElement('small');c.append(h2,pr,inp);
+  btn('⬇️ RECUPERA','#4ad7ff',async()=>{const v=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length!==8){st2.textContent='El codi té 8 lletres i números';return}st2.textContent='Buscant…';try{const d=await cloudPull(v);if(!d||!d.up){st2.textContent='No hi ha cap progrés amb aquest codi';return}
+   try{localStorage.setItem('hortarush.up',JSON.stringify(d.up));if(d.name)localStorage.setItem(NKEY,d.name);if(d.lastch)lsSet('hortarush.lastch',d.lastch);if(d.ach)lsSet('hortarush.ach',d.ach);if(d.best)lsSet(BKEY,d.best);if(d.diff!=null)lsSet('hortarush.diff',d.diff);if(d.itips)lsSet('hortarush.itips',d.itips);lsSet('hortarush.cloud',v)}catch(e){}logEv('cloud_load');st2.textContent='Recuperat! Tornant a obrir el joc…';setTimeout(()=>location.reload(),900)}catch(e){st2.textContent='Ara mateix no es pot recuperar. Torna-ho a provar.'}});
+  c.appendChild(st2);btn('TANCA','#3a3266',()=>o.remove()).style.color='#fff'};draw()}
+
 /* ===== player suggestions: stored in the Supabase table 'feedback' (insert-only) ===== */
 function maybeFeedback(){const n=lsGet('hortarush.fb_n',0)+1;lsSet('hortarush.fb_n',n);if(!IS_APP&&n>=2&&!lsGet('hortarush.i_pwa',0)){lsSet('hortarush.i_pwa',1);showInstall();return}const next=lsGet('hortarush.fb_next',1);if(n>=next)showFeedback(0)}
 async function postFB(it){if(!SB_URL)throw 0;const r=await tfetch(SB_URL+'/rest/v1/feedback',{method:'POST',headers:{...hdr(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(it)});if(!r.ok)throw 0}
@@ -1365,7 +1394,7 @@ function infoPop(title,paras,icons,done,btn){showPanel('info');$('ptitle').textC
 function openShop(){shopI=null;showPanel('shop');$('ptitle').textContent='🪙 Botiga';$('pclose').textContent='Tancar';renderShop()}
 $('shopB').addEventListener('click',e=>{e.stopPropagation();openShop()});
 $('howB').addEventListener('click',e=>{e.stopPropagation();unlockAudio();showPanel('help');$('ptitle').textContent='❓ Com es juga';$('psub').textContent='Tria què vols que t’expliquem:';$('pclose').textContent='Tancar';const b=$('phelp');b.textContent='';
- for(const [t,sub,bg,fn] of [['▶ HISTÒRIA','Controls, escales, armes i botiga','#2fa84f',()=>{TSET=null;tutoP=0;tutoNext='title';state='tuto';rkEl.classList.add('off')}],['🪵 SETGE','Barricades, punts i jugar en equip','#8a5a2a',()=>showTuto(ZTUTO,()=>{state='title';rkEl.classList.remove('off')})],['⚔️ BATALLA','Tots contra tots en línia','#b0368f',()=>showTuto(BTUTO,()=>{state='title';rkEl.classList.remove('off')})]]){
+ for(const [t,sub,bg,fn] of [['▶ HISTÒRIA','Controls, escales, armes i botiga','#2fa84f',()=>{TSET=null;tutoP=0;tutoNext='title';state='tuto';rkEl.classList.add('off')}],['🪵 SETGE','Barricades, punts i jugar en equip','#8a5a2a',()=>showTuto(ZTUTO,()=>{state='title';rkEl.classList.remove('off')})],['⚔️ BATALLA','Tots contra tots en línia','#b0368f',()=>showTuto(BTUTO,()=>{state='title';rkEl.classList.remove('off')})],['🎒 QUÈ ÉS CADA COSA','Objectes, perills i secrets','#3a6a8a',()=>itemsHelp()]]){
   const x=document.createElement('button');x.className='px';x.style.cssText='display:block;width:100%;min-height:62px;margin:0 0 10px;color:#fff;cursor:pointer;background:'+bg;const bb=document.createElement('div');bb.textContent=t;bb.style.fontSize='11px';const sm=document.createElement('div');sm.textContent=sub;sm.style.cssText='font-size:8px;opacity:.85;margin-top:6px';x.append(bb,sm);x.addEventListener('click',()=>{panel.classList.add('off');pmode=null;fn()});b.appendChild(x)}});
 function openName(next){nameNext=next;showPanel('name');renderDiff();$('ptitle').textContent='Com et dius?';$('psub').textContent='Aquest nom sortirà al rànquing perquè els teus col·legues vegin qui mana.';$('pname').value=myName;setTimeout(()=>{try{$('pname').focus()}catch(e){}},50)}
 function openBoard(){showPanel('board');$('ptitle').textContent='Rànquing';$('psub').textContent=myName?'Jugues com a '+myName+'.':'';$('pclose').textContent='Tancar';renderList()}
@@ -2425,7 +2454,7 @@ function drawHUD(){
   if(wi===5){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x+3,y+25,24,3);ctx.fillStyle='#4ad7ff';ctx.fillRect(x+3,y+25,24*p.water/p.wcap,3)}
   if(wi===6){ctx.textAlign='right';outlined(''+((p.pet|0)+(UP.pet|0)),x+28,y+28,'#fff','6px "Press Start 2P",monospace')}});
  ctx.textAlign='right';outlined('💶 '+(p.cash|0),W-10,78,'#ffd23f','9px "Press Start 2P",monospace');
- ctx.textAlign='left';const nx=!SETGE&&!SURV?10-kills%10:0;if(SETGE)outlined('💰 '+zCash.toLocaleString('ca')+' · canis '+zLeftAll()+(zx2>0?' · x2!':''),10,63,zx2>0?'#ff9aef':'#7cf29a','8px "Press Start 2P",monospace');else if(nx>0)outlined('Bossa de 💶 en '+nx+' KO'+(nx>1?'s':''),10,63,'rgba(255,255,255,.75)','7px "Press Start 2P",monospace');
+ ctx.textAlign='left';const nx=!SETGE&&!SURV?10-kills%10:0;if(SETGE)outlined('💰 '+zCash.toLocaleString('ca')+' · canis '+zLeftAll()+(zx2>0?' · x2!':''),10,63,zx2>0?'#ff9aef':'#7cf29a','8px "Press Start 2P",monospace');else if(LV.final)outlined('⚡ Entitats rivals que queden: '+rivalsLeft(),10,63,'#ff9aef','7px "Press Start 2P",monospace');else if(SURV===2)outlined('🏆 Pròrroga: aguanta onades · cada una val més',10,63,'#ffd23f','7px "Press Start 2P",monospace');else if(nx>0)outlined('Bossa de 💶 en '+nx+' KO'+(nx>1?'s':''),10,63,'rgba(255,255,255,.75)','7px "Press Start 2P",monospace');
  ctx.textAlign='right';outlined(score.toLocaleString('ca')+' pts',W-10,20,'#ffd23f','9px "Press Start 2P",monospace');
  const rv=rivals.find(r=>r.score>score);if(rv){const pos=rivals.filter(r=>r.score>score).length+1;ctx.textAlign='left';outlined('#'+pos+' · '+String(rv.name).slice(0,10)+' a '+(rv.score-score).toLocaleString('ca'),12,GT+BAND+28,'rgba(255,255,255,.8)','7px "Press Start 2P",monospace')}
  else if(rivals.length&&score>0){ctx.textAlign='left';outlined('Vas primer del rànquing!',12,GT+BAND+28,'#ffd23f','8px "Press Start 2P",monospace')}
