@@ -95,7 +95,7 @@ async function loadStats(){$('upd').textContent='Tauler privat · carregant…';
    if(e.ev==='open'){if(in7)opens7++;if(dk===today)opensT++;if(e.standalone)appOpens++}
    if(e.ev==='install'){inst++;if(e.ok)instOk++}if(e.ev==='daily')daily++;if(e.ev==='secret')sec[e.code]=(sec[e.code]||0)+1;
    if(!e.mode&&e.lvl&&['start','clear','die'].includes(e.ev)){const f=fun[e.lvl]||(fun[e.lvl]={start:new Set(),clear:0,die:0});if(e.ev==='start')f.start.add(e.run);else f[e.ev]++}
-   if(in7&&e.ev==='start'&&e.run){const k=e.run;(ents[e.ent]||(ents[e.ent]=new Set())).add(k);(diffs[e.diff]||(diffs[e.diff]=new Set())).add(k);const m=e.mode==='D'?'Nivell del dia':e.mode==='Z'?'Setge':e.mode==='P'?'Pròrroga':'Història';(modes[m]||(modes[m]=new Set())).add(k)}
+   if(in7&&e.ev==='start'&&e.run){const k=e.run;(ents[e.ent]||(ents[e.ent]=new Set())).add(k);(diffs[e.diff]||(diffs[e.diff]=new Set())).add(k);const m=e.mode==='D'?'Nivell del dia':e.mode==='E'?'Nivell especial':e.mode==='Z'?'Setge':e.mode==='P'?'Pròrroga':'Història';(modes[m]||(modes[m]=new Set())).add(k)}
    if(in7&&e.ev==='start'&&e.mode==='D'){}
   }
   const kp=$('kpis');kp.textContent='';for(const [v,l] of [[runsT.size,'partides avui'],[opensT,'cops obert avui'],[runs7.size,'partides en 7 dies'],[opens7,'cops obert en 7 dies']]){const k=el('div','kpi');k.append(el('b',null,fmt(v)),el('span',null,l));kp.appendChild(k)}
