@@ -70,7 +70,8 @@ async function launch(token){show('step-load');$('lt').textContent='Carregant la
    const sc=g=>g?((g.lvl|0)*1e7+(g.xp|0)):-1,pick=cs&&(!loc||sc(cs)>sc(loc)||(sc(cs)===sc(loc)&&(+sv.at||0)>la));
    if(pick){if(loc)try{localStorage.setItem('ho.save.bak',JSON.stringify(loc))}catch(e){}localStorage.setItem('ho.save',sv.save);localStorage.removeItem('ho.restore')}
    else if(cs&&loc&&sc(cs)!==sc(loc))try{localStorage.setItem('ho.save.cloudbak',sv.save)}catch(e){}
-   else if(!sv.save&&sv.state&&(!loc||(loc.lvl|0)<(sv.state.lvl|0)))localStorage.setItem('ho.restore',JSON.stringify({state:sv.state,look:sv.look}))}
+   const have=Math.max(loc?(loc.lvl|0):0,cs?(cs.lvl|0):0),hl=sv.hist&&sv.hist.lvl|0,sl=sv.state&&sv.state.lvl|0;
+   if(Math.max(hl,sl)>have)localStorage.setItem('ho.restore',JSON.stringify({state:sv.state||{},look:sv.look,hist:sv.hist||null}));else localStorage.removeItem('ho.restore')}
   localStorage.setItem('ho.seat',me)}catch(e){}
  $('bi').style.width='55%';
  try{const html=await rpc('beta_file',{p_token:token,p_path:'index.html'});$('bi').style.width='100%';document.open();document.write(html);document.close()}

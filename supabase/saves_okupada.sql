@@ -33,7 +33,12 @@ begin
     'save', (select save from public.beta_saves where seat_id = s.id),
     'at', (select saved_at from public.beta_saves where seat_id = s.id),
     'state', (select state from public.beta_state where seat_id = s.id),
-    'look', (select look from public.world_players where seat_id = s.id));
+    'look', (select look from public.world_players where seat_id = s.id),
+    'hist', json_build_object(
+      'lvl', (select max((data->>'lv')::int) from public.beta_events where seat_id = s.id and ev = 'lvl'),
+      'done', coalesce((select json_agg(distinct data->>'id') from public.beta_events where seat_id = s.id and ev = 'q_done'), '[]'::json),
+      'sk', coalesce((select json_object_agg(k, lv) from (select data->>'k' as k, max((data->>'lv')::int) as lv from public.beta_events where seat_id = s.id and ev = 'sklv' group by 1) x), '{}'::json),
+      'ent', (select ent from public.world_players where seat_id = s.id)));
 end $$;
 
 grant execute on function public.beta_save_put(text, text, bigint), public.beta_save_get(text) to anon, authenticated;
