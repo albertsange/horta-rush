@@ -46,7 +46,7 @@ a{color:#4ad7ff}
   <p id="ft">La beta d’Horta Okupada ja està en marxa i les places s’han acabat. Si estàs encuriosit/da, aquests són els afortunats:</p>
   <div class="names" id="fn"></div>
   <p id="fw">Si s’allibera alguna plaça, passa a la següent persona de la llista d’espera.</p>
-  <button id="wb">APUNTA’M A LA LLISTA D’ESPERA</button>
+  <button id="wb">DEMANA LA BETA</button>
   <button class="sec" onclick="location.href='../'">TORNA A HORTA RUSH</button>
  </div>
  <p class="err" id="er"></p>
@@ -76,7 +76,7 @@ async function checkName(){name=$('nm').value.trim();if(name.length<2){$('er').t
  catch(e){$('er').textContent=msg(e)}finally{$('nb').disabled=false}}
 async function sendPass(){const pw=$('pw').value;if(mode==='claim'){if(pw.length<6){$('er').textContent='Almenys 6 caràcters.';return}if(pw!==$('pw2').value){$('er').textContent='Les contrasenyes no coincideixen.';return}}
  $('pb').disabled=true;try{const r=await rpc(mode==='claim'?'beta_claim':'beta_login',{p_name:name,p_pass:pw});store(r.name,r.token);launch(r.token)}catch(e){$('er').textContent=msg(e)}finally{$('pb').disabled=false}}
-function waitView(pos,tot){$('wb').classList.toggle('off',!!pos);$('fw').textContent=pos?'Ets el número '+pos+' de '+tot+' a la llista d’espera. Quan et toqui, entra aquí i tindràs 2 dies per agafar la plaça.':'Si s’allibera alguna plaça, passa a la següent persona de la llista d’espera.'}
+function waitView(pos,tot){$('wb').classList.toggle('off',!!pos);$('fw').textContent=pos?'Petició enviada! Ets el número '+pos+' de '+tot+' a la llista. Quan tinguis plaça, entra aquí i tindràs 2 dies per agafar-la.':'Si s’allibera alguna plaça, passa a la següent persona de la llista d’espera.'}
 $('wb').addEventListener('click',async()=>{$('wb').disabled=true;try{const r=await rpc('beta_wait_join',{p_name:name});waitView(r.pos,r.total)}catch(e){const m=String(e.message);$('er').textContent=/not_full/.test(m)?'Ara hi ha places lliures: torna enrere i agafa’n una!':/has_seat/.test(m)?'Aquest nom ja té plaça.':msg(e)}finally{$('wb').disabled=false}});
 $('nb').addEventListener('click',checkName);$('nm').addEventListener('keydown',e=>{if(e.key==='Enter')checkName()});
 $('pb').addEventListener('click',sendPass);$('pw').addEventListener('keydown',e=>{if(e.key==='Enter'&&mode==='login')sendPass()});$('pw2').addEventListener('keydown',e=>{if(e.key==='Enter')sendPass()});
