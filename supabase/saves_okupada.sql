@@ -1,0 +1,37 @@
+-- Horta Okupada beta: the game is saved online, so a player can continue from any device.
+-- Run once in the Supabase SQL editor. Safe to run again.
+create table if not exists public.beta_saves (
+  seat_id bigint primary key references public.beta_seats(id) on delete cascade,
+  save text not null,
+  saved_at bigint not null default 0,
+  updated_at timestamptz not null default now()
+);
+alter table public.beta_saves enable row level security;
+revoke all on public.beta_saves from anon, authenticated;
+
+create or replace function public.beta_save_put(p_token text, p_save text, p_at bigint)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare s public.beta_seats := public.beta_seat_by_token(p_token);
+begin
+  if s.id is null then return json_build_object('ok', false); end if;
+  if length(coalesce(p_save,'')) < 10 or length(p_save) > 900000 then raise exception 'bad_save'; end if;
+  insert into public.beta_saves(seat_id, save, saved_at, updated_at) values (s.id, p_save, coalesce(p_at,0), now())
+  on conflict (seat_id) do update set save = excluded.save, saved_at = excluded.saved_at, updated_at = now()
+  where public.beta_saves.saved_at <= excluded.saved_at;
+  return json_build_object('ok', true);
+end $$;
+
+create or replace function public.beta_save_get(p_token text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare s public.beta_seats := public.beta_seat_by_token(p_token);
+begin
+  if s.id is null then return json_build_object('ok', false); end if;
+  return json_build_object('ok', true,
+    'save', (select save from public.beta_saves where seat_id = s.id),
+    'at', (select saved_at from public.beta_saves where seat_id = s.id),
+    'state', (select state from public.beta_state where seat_id = s.id),
+    'look', (select look from public.world_players where seat_id = s.id));
+end $$;
+
+grant execute on function public.beta_save_put(text, text, bigint), public.beta_save_get(text) to anon, authenticated;
+select 'ok' as saves;
