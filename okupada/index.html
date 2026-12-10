@@ -43,7 +43,7 @@ a{color:#4ad7ff}
   <button id="pb">ENTRA</button><button id="pbk" class="sec">ENRERE</button>
  </div>
  <div id="step-full" class="off">
-  <p id="ft">La beta d’Horta Okupada ja està en marxa i les places s’han acabat. Si estàs encuriosit/da, els 20 afortunats són:</p>
+  <p id="ft">La beta d’Horta Okupada ja està en marxa i les places s’han acabat. Si estàs encuriosit/da, aquests són els afortunats:</p>
   <div class="names" id="fn"></div>
   <p id="fw">Si s’allibera alguna plaça, passa a la següent persona de la llista d’espera.</p>
   <button id="wb">APUNTA’M A LA LLISTA D’ESPERA</button>
@@ -70,7 +70,7 @@ async function checkName(){name=$('nm').value.trim();if(name.length<2){$('er').t
   else if(c.seat){mode='claim';$('pt').textContent=(c.seat==='top'?'Has estat seleccionat/da: ets al top 5 del rànquing d’Horta Rush! ':'Tens plaça a la beta! ')+'Tria una contrasenya: la necessitaràs cada cop que entris.';$('rep').classList.remove('off');$('pb').textContent='CREA-LA I ENTRA'}
   else if(st.open_left>0){mode='claim';$('pt').textContent='Queden '+st.open_left+' de '+st.open_total+' places. Tria una contrasenya i la plaça serà teva amb el nom «'+name+'».';$('rep').classList.remove('off');$('pb').textContent='AGAFA LA PLAÇA'}
   else{const fn=$('fn');fn.textContent='';for(const n of st.names){const d=document.createElement('div');d.textContent='· '+n;fn.append(d)}
-   $('ft').textContent='La beta d’Horta Okupada ja està en marxa i les places s’han acabat. Si estàs encuriosit/da, els 20 afortunats són:';
+   $('ft').textContent='La beta d’Horta Okupada ja està en marxa i les places s’han acabat. Si estàs encuriosit/da, els '+st.names.length+' afortunats són:';
    waitView(c.wait_pos,c.wait_total);show('step-full');return}
   show('step-pass');$('pw').value='';$('pw2').value='';$('pw').focus()}
  catch(e){$('er').textContent=msg(e)}finally{$('nb').disabled=false}}
