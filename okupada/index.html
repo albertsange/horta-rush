@@ -65,7 +65,11 @@ async function launch(token){show('step-load');$('lt').textContent='Carregant la
  try{localStorage.setItem('ho.resetV','39');const me=(JSON.parse(localStorage.getItem('ho.beta')||'{}').name||'');let loc=null;try{loc=JSON.parse(localStorage.getItem('ho.save')||'null')}catch(e){}
   const other=localStorage.getItem('ho.seat')&&localStorage.getItem('ho.seat').toLowerCase()!==me.toLowerCase();if(other){loc=null;localStorage.removeItem('ho.save');localStorage.removeItem('ho.restore')}
   const sv=await rpc('beta_save_get',{p_token:token});if(sv&&sv.ok){const la=(loc&&loc.saved)||0;
-   if(sv.save&&(+sv.at||0)>la){localStorage.setItem('ho.save',sv.save);localStorage.removeItem('ho.restore')}
+   /* keep the game that has gone further (level, then experience); only when both are the same game level, the newest wins. Never lose the other one: keep a backup */
+   let cs=null;try{cs=sv.save?JSON.parse(sv.save):null}catch(e){}
+   const sc=g=>g?((g.lvl|0)*1e7+(g.xp|0)):-1,pick=cs&&(!loc||sc(cs)>sc(loc)||(sc(cs)===sc(loc)&&(+sv.at||0)>la));
+   if(pick){if(loc)try{localStorage.setItem('ho.save.bak',JSON.stringify(loc))}catch(e){}localStorage.setItem('ho.save',sv.save);localStorage.removeItem('ho.restore')}
+   else if(cs&&loc&&sc(cs)!==sc(loc))try{localStorage.setItem('ho.save.cloudbak',sv.save)}catch(e){}
    else if(!sv.save&&sv.state&&(!loc||(loc.lvl|0)<(sv.state.lvl|0)))localStorage.setItem('ho.restore',JSON.stringify({state:sv.state,look:sv.look}))}
   localStorage.setItem('ho.seat',me)}catch(e){}
  $('bi').style.width='55%';

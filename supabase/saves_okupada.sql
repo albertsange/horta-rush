@@ -6,18 +6,21 @@ create table if not exists public.beta_saves (
   saved_at bigint not null default 0,
   updated_at timestamptz not null default now()
 );
+alter table public.beta_saves add column if not exists score bigint not null default 0;
 alter table public.beta_saves enable row level security;
 revoke all on public.beta_saves from anon, authenticated;
 
 create or replace function public.beta_save_put(p_token text, p_save text, p_at bigint)
 returns json language plpgsql security definer set search_path = public, extensions as $$
-declare s public.beta_seats := public.beta_seat_by_token(p_token);
+declare s public.beta_seats := public.beta_seat_by_token(p_token); sc bigint;
 begin
   if s.id is null then return json_build_object('ok', false); end if;
   if length(coalesce(p_save,'')) < 10 or length(p_save) > 900000 then raise exception 'bad_save'; end if;
-  insert into public.beta_saves(seat_id, save, saved_at, updated_at) values (s.id, p_save, coalesce(p_at,0), now())
-  on conflict (seat_id) do update set save = excluded.save, saved_at = excluded.saved_at, updated_at = now()
-  where public.beta_saves.saved_at <= excluded.saved_at;
+  -- progress score: level first, then experience. A save with less progress never replaces one with more.
+  begin sc := coalesce((p_save::jsonb->>'lvl')::bigint, 0) * 10000000 + coalesce((p_save::jsonb->>'xp')::numeric::bigint, 0); exception when others then sc := 0; end;
+  insert into public.beta_saves(seat_id, save, saved_at, score, updated_at) values (s.id, p_save, coalesce(p_at,0), sc, now())
+  on conflict (seat_id) do update set save = excluded.save, saved_at = excluded.saved_at, score = excluded.score, updated_at = now()
+  where excluded.score >= public.beta_saves.score;
   return json_build_object('ok', true);
 end $$;
 
