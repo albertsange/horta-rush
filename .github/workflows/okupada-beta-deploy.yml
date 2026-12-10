@@ -1,0 +1,33 @@
+name: Deploy Horta Okupada beta
+
+on:
+  push:
+    branches: [main]
+    paths: ['okupada-deploy/game.enc']
+  workflow_dispatch:
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decrypt the game file
+        env:
+          HO_DEPLOY_KEY: ${{ secrets.HO_DEPLOY_KEY }}
+        run: |
+          test -n "$HO_DEPLOY_KEY" || { echo "Missing secret HO_DEPLOY_KEY"; exit 1; }
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in okupada-deploy/game.enc -out game.html -pass env:HO_DEPLOY_KEY
+          grep -qi '<html' game.html
+      - name: Upload the game to the beta
+        env:
+          HO_ADMIN_PASS: ${{ secrets.HO_ADMIN_PASS }}
+        run: |
+          test -n "$HO_ADMIN_PASS" || { echo "Missing secret HO_ADMIN_PASS"; exit 1; }
+          jq -Rs '{p_pass: env.HO_ADMIN_PASS, p_path: "index.html", p_mime: "text/html", p_body: .}' < game.html > body.json
+          code=$(curl -s -o out.txt -w '%{http_code}' -X POST \
+            "https://ckcfvpcqaniukvfkopey.supabase.co/rest/v1/rpc/beta_admin_upload" \
+            -H "apikey: sb_publishable_Tp7RaCiUeM42JDChYPBK4w_jnnA3SvE" \
+            -H "Content-Type: application/json" --data-binary @body.json)
+          echo "HTTP $code"; head -c 300 out.txt; echo
+          test "$code" = "200"
+          rm -f game.html body.json
