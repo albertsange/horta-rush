@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0a1a">
+<title>Horta Okupada · Beta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0b0a1a;color:#eeeaff;font:400 9px/1.8 'Press Start 2P',monospace;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 14px 24px}
+.c{width:min(100%,380px);background:#17132e;box-shadow:inset 0 0 0 3px #ffd23f,0 8px 0 rgba(0,0,0,.5);padding:18px 16px}
+h1{font-size:14px;line-height:1.5;color:#ffd23f;margin:0 0 4px;font-weight:400}
+.tag{display:inline-block;background:#e63946;color:#fff;padding:3px 6px;font-size:8px;margin-bottom:12px}
+p{margin:0 0 12px;color:#cfcfe0}
+label{display:block;color:#a9a4d0;font-size:8px;margin:10px 0 4px}
+input{width:100%;font:16px system-ui;padding:12px;background:#0b0a1a;color:#fff;border:0;box-shadow:inset 0 0 0 2px #3a3266}
+button{width:100%;min-height:50px;margin-top:14px;font:400 10px 'Press Start 2P',monospace;border:0;cursor:pointer;background:#2fa84f;color:#fff;box-shadow:inset 0 -5px 0 rgba(0,0,0,.3)}
+button.sec{background:#3a3266}
+button:disabled{opacity:.5}
+.err{color:#ff8a8a;min-height:1.8em;margin:10px 0 0}
+.off{display:none}
+.names{columns:2;font-size:8px;color:#fff;margin:0 0 12px}
+.load{text-align:center}
+.bar{height:10px;background:#0b0a1a;box-shadow:inset 0 0 0 2px #3a3266;margin-top:12px}.bar i{display:block;height:100%;width:0;background:#ffd23f;transition:width .3s}
+a{color:#4ad7ff}
+</style>
+</head>
+<body>
+<div class="c" id="box">
+ <h1>HORTA OKUPADA</h1><span class="tag">BETA TANCADA</span>
+ <div id="step-load" class="load"><p id="lt">Comprovant la teva plaça…</p><div class="bar"><i id="bi"></i></div></div>
+ <div id="step-name" class="off">
+  <p id="nt">Escriu el nom amb què jugues a Horta Rush.</p>
+  <label for="nm">NOM</label><input id="nm" maxlength="20" autocomplete="username">
+  <button id="nb">CONTINUA</button>
+ </div>
+ <div id="step-pass" class="off">
+  <p id="pt"></p>
+  <label for="pw">CONTRASENYA</label><input id="pw" type="password" maxlength="64" autocomplete="current-password">
+  <div id="rep" class="off"><label for="pw2">REPETEIX-LA</label><input id="pw2" type="password" maxlength="64" autocomplete="new-password"></div>
+  <button id="pb">ENTRA</button><button id="pbk" class="sec">ENRERE</button>
+ </div>
+ <div id="step-full" class="off">
+  <p id="ft">La beta d’Horta Okupada ja està en marxa i les places s’han acabat. Si estàs encuriosit/da, els 20 afortunats són:</p>
+  <div class="names" id="fn"></div>
+  <p id="fw">Si s’allibera alguna plaça, passa a la següent persona de la llista d’espera.</p>
+  <button id="wb">APUNTA’M A LA LLISTA D’ESPERA</button>
+  <button class="sec" onclick="location.href='../'">TORNA A HORTA RUSH</button>
+ </div>
+ <p class="err" id="er"></p>
+ <p style="margin:14px 0 0;font-size:7px;color:#8a86b0"><a href="../">◀ Horta Rush</a></p>
+</div>
+<script>
+{
+const SB='https://ckcfvpcqaniukvfkopey.supabase.co',KEY='sb_publishable_Tp7RaCiUeM42JDChYPBK4w_jnnA3SvE';
+const $=id=>document.getElementById(id),show=id=>{for(const s of ['step-load','step-name','step-pass','step-full'])$(s).classList.toggle('off',s!==id);$('er').textContent=''};
+async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||('HTTP '+r.status));return j}
+const msg=e=>{const m=String(e&&e.message||e);if(/bad_login/.test(m))return'Contrasenya incorrecta.';if(/short_password/.test(m))return'La contrasenya ha de tenir almenys 6 caràcters.';if(/seat_taken/.test(m))return'Aquest nom ja té plaça i contrasenya. Entra amb la teva contrasenya.';if(/full/.test(m))return'Ho sentim: s’acaben d’omplir les places.';if(/bad_name/.test(m))return'El nom ha de tenir entre 2 i 20 caràcters.';if(/missing_file/.test(m))return'La beta encara no està penjada. Torna-ho a provar d’aquí a una estona.';if(/no_access/.test(m))return'No tens accés a la beta.';return'No s’ha pogut connectar. Torna-ho a provar. ('+m.slice(0,60)+')'};
+const store=(name,token)=>{try{localStorage.setItem('ho.beta',JSON.stringify({name,token,sb:SB,key:KEY}))}catch(e){}};
+let mode=null,name='';
+async function launch(token){show('step-load');$('lt').textContent='Carregant la beta…';$('bi').style.width='30%';
+ try{const html=await rpc('beta_file',{p_token:token,p_path:'index.html'});$('bi').style.width='100%';document.open();document.write(html);document.close()}
+ catch(e){show('step-name');$('er').textContent=msg(e);if(/no_access/.test(String(e.message)))localStorage.removeItem('ho.beta')}}
+async function checkName(){name=$('nm').value.trim();if(name.length<2){$('er').textContent='Escriu el teu nom.';return}$('nb').disabled=true;
+ try{const [c,st]=await Promise.all([rpc('beta_check',{p_name:name}),rpc('beta_status')]);
+  if(c.lost&&!c.seat){$('ft').textContent='Moltes gràcies per haver jugat a la beta! Quan el joc estigui disponible, t’avisarem.';$('fn').textContent='';$('fw').textContent='';$('wb').classList.add('off');show('step-full');return}
+  if(c.seat&&c.claimed){mode='login';$('pt').textContent='Hola, '+c.name+'! Entra amb la teva contrasenya de la beta.';$('rep').classList.add('off');$('pb').textContent='ENTRA'}
+  else if(c.seat){mode='claim';$('pt').textContent=(c.seat==='top'?'Has estat seleccionat/da: ets al top 5 del rànquing d’Horta Rush! ':'Tens plaça a la beta! ')+'Tria una contrasenya: la necessitaràs cada cop que entris.';$('rep').classList.remove('off');$('pb').textContent='CREA-LA I ENTRA'}
+  else if(st.open_left>0){mode='claim';$('pt').textContent='Queden '+st.open_left+' de '+st.open_total+' places. Tria una contrasenya i la plaça serà teva amb el nom «'+name+'».';$('rep').classList.remove('off');$('pb').textContent='AGAFA LA PLAÇA'}
+  else{const fn=$('fn');fn.textContent='';for(const n of st.names){const d=document.createElement('div');d.textContent='· '+n;fn.append(d)}
+   $('ft').textContent='La beta d’Horta Okupada ja està en marxa i les places s’han acabat. Si estàs encuriosit/da, els 20 afortunats són:';
+   waitView(c.wait_pos,c.wait_total);show('step-full');return}
+  show('step-pass');$('pw').value='';$('pw2').value='';$('pw').focus()}
+ catch(e){$('er').textContent=msg(e)}finally{$('nb').disabled=false}}
+async function sendPass(){const pw=$('pw').value;if(mode==='claim'){if(pw.length<6){$('er').textContent='Almenys 6 caràcters.';return}if(pw!==$('pw2').value){$('er').textContent='Les contrasenyes no coincideixen.';return}}
+ $('pb').disabled=true;try{const r=await rpc(mode==='claim'?'beta_claim':'beta_login',{p_name:name,p_pass:pw});store(r.name,r.token);launch(r.token)}catch(e){$('er').textContent=msg(e)}finally{$('pb').disabled=false}}
+function waitView(pos,tot){$('wb').classList.toggle('off',!!pos);$('fw').textContent=pos?'Ets el número '+pos+' de '+tot+' a la llista d’espera. Quan et toqui, entra aquí i tindràs 2 dies per agafar la plaça.':'Si s’allibera alguna plaça, passa a la següent persona de la llista d’espera.'}
+$('wb').addEventListener('click',async()=>{$('wb').disabled=true;try{const r=await rpc('beta_wait_join',{p_name:name});waitView(r.pos,r.total)}catch(e){const m=String(e.message);$('er').textContent=/not_full/.test(m)?'Ara hi ha places lliures: torna enrere i agafa’n una!':/has_seat/.test(m)?'Aquest nom ja té plaça.':msg(e)}finally{$('wb').disabled=false}});
+$('nb').addEventListener('click',checkName);$('nm').addEventListener('keydown',e=>{if(e.key==='Enter')checkName()});
+$('pb').addEventListener('click',sendPass);$('pw').addEventListener('keydown',e=>{if(e.key==='Enter'&&mode==='login')sendPass()});$('pw2').addEventListener('keydown',e=>{if(e.key==='Enter')sendPass()});
+$('pbk').addEventListener('click',()=>show('step-name'));
+(async()=>{let saved=null;try{saved=JSON.parse(localStorage.getItem('ho.beta')||'null')}catch(e){}
+ if(saved&&saved.token){try{const me=await rpc('beta_me',{p_token:saved.token});if(me){store(me.name,saved.token);return launch(saved.token)}}catch(e){}localStorage.removeItem('ho.beta')}
+ let nm='';try{const a=JSON.parse(localStorage.getItem('hortarush.acc')||'null');nm=(a&&(a.username||a.u))||JSON.parse(localStorage.getItem('hortarush.name')||'""')||''}catch(e){}
+ $('nm').value=nm;show('step-name');if(nm)checkName()})();
+}
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 14px 40px}
 h1{font:400 14px 'Press Start 2P',monospace;color:var(--y);margin:4px 0 4px}
 .sub{color:var(--mu);font-size:12px;margin:0 0 14px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
 .tabs button{font:400 10px 'Press Start 2P',monospace;padding:12px 4px;border:0;background:var(--card);color:var(--mu);box-shadow:inset 0 0 0 2px var(--line)}
 .tabs button.on{background:var(--y);color:#1a1300}
 .card{background:var(--card);box-shadow:inset 0 0 0 2px var(--line);padding:14px;margin-bottom:12px}
@@ -42,6 +42,10 @@ input{width:100%;font:16px system-ui;padding:12px;background:var(--bg);color:var
 .note{color:var(--mu);font-size:12px}
 .err{color:var(--r);font-size:13px}
 .off{display:none}
+.pill{display:inline-block;padding:2px 6px;font-size:11px;background:var(--line);color:var(--tx)}.pill.y{background:var(--y);color:#1a1300}.pill.g{background:var(--g);color:#0b2a14}.pill.r{background:var(--r);color:#2a0b0b}
+.fb .ctx{font-size:11px;color:var(--mu);margin-top:6px;white-space:pre-wrap;word-break:break-word}.fb .acts{display:flex;gap:8px;margin-top:8px}.fb .acts button{font:400 8px 'Press Start 2P',monospace;padding:10px;border:0;background:var(--line);color:var(--tx)}.fb img{max-width:100%;margin-top:8px;box-shadow:inset 0 0 0 2px var(--line)}
+.fb.done{opacity:.55}.row2{display:flex;gap:8px}.row2>*{flex:1}
+select{width:100%;font:16px system-ui;padding:12px;background:var(--bg);color:var(--tx);border:0;box-shadow:inset 0 0 0 2px var(--line);margin:8px 0}
 .rf{float:right;font:400 9px 'Press Start 2P',monospace;background:none;border:0;color:var(--b);padding:6px}
 </style>
 </head>
@@ -49,7 +53,7 @@ input{width:100%;font:16px system-ui;padding:12px;background:var(--bg);color:var
 <button class="rf" id="rf">↻ ACTUALITZA</button>
 <h1>HORTA RUSH</h1>
 <p class="sub" id="upd">Tauler privat · carregant…</p>
-<div class="tabs"><button class="on" data-t="st">📊 ESTADÍSTIQUES</button><button data-t="fb">💬 SUGGERIMENTS</button></div>
+<div class="tabs"><button class="on" data-t="st">📊 ESTADÍSTIQUES</button><button data-t="fb">💬 SUGGERIMENTS</button><button data-t="bt">🏚️ BETA</button></div>
 
 <section id="st">
  <div class="kpis" id="kpis"></div>
@@ -65,6 +69,30 @@ input{width:100%;font:16px system-ui;padding:12px;background:var(--bg);color:var
  <div id="fbl"></div>
 </section>
 
+<section id="bt" class="off">
+ <div class="card" id="btLogin"><h2>Accés a la beta</h2><p class="note">Escriu la contrasenya d’administració que vas posar a l’SQL de la beta. Es queda guardada només en aquest aparell.</p><input id="btPass" type="password" autocomplete="current-password" placeholder="Contrasenya d’administració"><button class="btn" id="btGo">ENTRA</button><p class="err" id="btErr"></p></div>
+ <div id="btBody" class="off">
+  <div class="kpis" id="btK"></div>
+  <div class="card"><h2>Places (20 + extres)</h2><p class="note">Per mantenir la plaça: 5 minuts el primer dia i 15 minuts cada dia. Les places perdudes passen a la llista d’espera.</p><table id="btSeats"></table></div>
+  <div class="card"><h2>Llista d’espera</h2><div id="btWait"></div></div>
+  <div class="card"><h2>Problemes informats</h2><div class="row2"><select id="btBf"><option value="open">Pendents</option><option value="done">Resolts</option><option value="all">Tots</option></select></div><div id="btBugs"></div></div>
+  <div class="card"><h2>Activitat (esdeveniments per dia)</h2><div class="bars" id="btDays"></div><div class="blab" id="btDaysL"></div></div>
+  <div class="card"><h2>Nivells de la gent</h2><div id="btLv"></div></div>
+  <div class="card"><h2>Tutorial: fins a quin pas arriben</h2><div id="btTut"></div></div>
+  <div class="card"><h2>Missions acabades (14 dies)</h2><div id="btQd"></div></div>
+  <div class="card"><h2>Missions en curs ara mateix</h2><div id="btQo"></div></div>
+  <div class="card"><h2>Masmorres superades</h2><div id="btDun"></div></div>
+  <div class="card"><h2>On és la gent ara</h2><div id="btZone"></div></div>
+  <div class="card"><h2>On es mor més la gent</h2><div id="btDeath"></div></div>
+  <div class="card"><h2>Entitats</h2><div id="btEnt"></div></div>
+  <div class="card"><h2>Jugadors</h2><table id="btPl"></table></div>
+  <div class="card"><h2>Errors del joc</h2><div id="btErrs"></div></div>
+  <div class="card"><h2>Gestionar places</h2><p class="note">Afegeix una plaça extra (no compta per a les 20), treu-ne una, o esborra la contrasenya d’algú que l’hagi oblidat perquè en triï una de nova.</p><input id="btSn" placeholder="Nom"><div class="row2"><button class="btn" data-a="add">AFEGEIX</button><button class="btn" data-a="reset" style="background:var(--y);color:#1a1300">REINICIA CONTRASENYA</button><button class="btn" data-a="remove" style="background:var(--r);color:#2a0b0b">TREU</button></div><p class="note" id="btSm"></p></div>
+  <div class="card"><h2>Penjar la versió de la beta</h2><p class="note" id="btFiles"></p><input type="file" id="btFile" accept=".html,text/html"><button class="btn" id="btUp">PUJA AQUEST FITXER COM A BETA</button><p class="note" id="btUm"></p></div>
+  <button class="btn" id="btOut" style="background:var(--line);color:var(--tx)">SURT</button>
+ </div>
+</section>
+
 <script>
 {
 const SB='https://ckcfvpcqaniukvfkopey.supabase.co',KEY='sb_publishable_Tp7RaCiUeM42JDChYPBK4w_jnnA3SvE';
@@ -76,8 +104,8 @@ const LV=['El pis de festes','Carrers d’Horta','Carrer d’Aiguafreda','Bloc 1
 const fmt=n=>Number(n||0).toLocaleString('ca');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 
-document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('st').classList.toggle('off',b.dataset.t!=='st');$('fb').classList.toggle('off',b.dataset.t!=='fb');if(b.dataset.t==='fb')loadFb()}));
-$('rf').addEventListener('click',()=>{loadStats();if(!$('fb').classList.contains('off'))loadFb()});
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const t of ['st','fb','bt'])$(t).classList.toggle('off',b.dataset.t!==t);if(b.dataset.t==='fb')loadFb();if(b.dataset.t==='bt')loadBeta()}));
+$('rf').addEventListener('click',()=>{loadStats();if(!$('fb').classList.contains('off'))loadFb();if(!$('bt').classList.contains('off'))loadBeta()});
 
 async function paged(path){const out=[];for(let k=0;k<30;k++){const r=await fetch(SB+'/rest/v1/'+path+'&limit=1000&offset='+k*1000,{headers:H});if(!r.ok)throw new Error(await r.text());const j=await r.json();out.push(...j);if(j.length<1000)break}return out}
 function hbars(box,rows,col){box.textContent='';const mx=Math.max(1,...rows.map(r=>r[1]));for(const [l,v] of rows){const d=el('div','hb');d.append(el('span',null,l));const i=el('i');i.style.width=Math.max(2,100*v/mx)+'%';if(col)i.style.background=col;d.append(i,el('em',null,fmt(v)));box.appendChild(d)}if(!rows.length)box.appendChild(el('p','note','Encara no hi ha dades.'))}
@@ -117,6 +145,56 @@ async function loadFb(){const box=$('fbl');box.textContent='Carregant…';
   box.appendChild(el('p','note',rows.length+' suggeriments, els més nous primer.'));
   for(const f of rows){const c=el('div','fb');const h=el('div','h');const nm=el('b',null,f.name||'Anònim');const ent=String(f.fighter||'').split('#')[0].replace(/^(?:[SZ]\||D\|\d+\|)/,'');h.append(nm,el('span',null,(ent?ent+' · ':'')+new Date(f.created_at).toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));c.append(h,el('p',null,f.msg));box.appendChild(c)}
  }catch(e){box.textContent='';box.appendChild(el('p','err','No s’han pogut carregar: '+String(e.message||e).slice(0,200)))}}
+
+/* ===== BETA d'Horta Okupada ===== */
+const ARPC=(fn,args)=>fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(args)}).then(async r=>{let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j});
+const AP=()=>{try{return localStorage.getItem('hr.admin.beta')||''}catch(e){return''}};
+const ENTB=Object.assign({},ENT,{arraner:'Arran',diables:'Diables'});
+const QN=id=>{const m=String(id).match(/^tut(\d)_/);if(m)return'Tutorial pas '+m[1];const map={rs_hub:'Roser: Coneix el barri',rm1:'Remei: Abans de baixar',dq_metro:'Masmorra: Metro',dq_tmb:'Masmorra: TMB',dq_bunkers:'Masmorra: Búnkers',dq_senglars:'Masmorra: Senglars',dq_deluxe:'Masmorra: D Lax',dq_nazis:'Masmorra: Nazis'};if(map[id])return map[id];const p={mc:'Marcelí',pp:'Pepa',ax:'Àlex',pr:'Pere',tx:'Txell',roser:'Roser (llum)'};const m2=String(id).match(/^([a-z]+)(\d)$/);if(m2&&p[m2[1]])return p[m2[1]]+' '+m2[2];return id};
+const DUNN={metro:'Metro d’Horta',tmb:'Cotxeres TMB',bunkers:'Búnkers',senglars:'Senglars',deluxe:'D Lax',nazis:'Cau nazi'};
+const ago=t=>{if(!t)return'mai';const m=Math.round((Date.now()-new Date(t))/6e4);return m<2?'ara':m<60?'fa '+m+' min':m<1440?'fa '+Math.round(m/60)+' h':'fa '+Math.round(m/1440)+' d'};
+let BD=null;
+async function loadBeta(){const pass=AP();$('btLogin').classList.toggle('off',!!pass);$('btBody').classList.toggle('off',!pass);if(!pass)return;
+ try{BD=await ARPC('beta_admin_data',{p_pass:pass,p_days:14});renderBeta()}catch(e){if(/not_admin/.test(e.message)){localStorage.removeItem('hr.admin.beta');$('btLogin').classList.remove('off');$('btBody').classList.add('off');$('btErr').textContent='Contrasenya incorrecta.'}else{$('btK').textContent='No s’ha pogut carregar: '+String(e.message).slice(0,160)}}}
+function cnt(arr,f){const o={};for(const x of arr){const k=f(x);if(k==null||k==='')continue;o[k]=(o[k]||0)+1}return Object.entries(o).sort((a,b)=>b[1]-a[1])}
+function renderBeta(){const d=BD,st=d.states.map(s=>Object.assign({_t:s.updated_at},s.state||{})),ev=d.events;
+ const seats=d.seats,in20=seats.filter(s=>s.kind==='top'||s.kind==='open'),claimed=in20.filter(s=>s.claimed),today=dkey(Date.now());
+ const act=seats.filter(s=>s.last_seen&&dkey(new Date(s.last_seen))===today).length,lv=st.map(s=>s.lvl).filter(Boolean),openB=d.bugs.filter(b=>b.status==='open').length;
+ const kp=$('btK');kp.textContent='';for(const [v,l] of [[claimed.length+'/'+in20.length,'places agafades (de 20)'],[act,'han jugat avui'],[lv.length?(lv.reduce((a,b)=>a+b,0)/lv.length).toFixed(1):'–','nivell mitjà'],[openB,'problemes pendents'],[(d.wait||[]).length,'a la llista d’espera'],[seats.filter(s=>s.kind==='lost').length,'places perdudes']]){const k=el('div','kpi');k.append(el('b',null,String(v)),el('span',null,l));kp.appendChild(k)}
+ const byName={};for(const s of d.states)byName[String(s.name).toLowerCase()]=s.state||{};
+ const t=$('btSeats');t.textContent='';const hr=el('tr');for(const h of ['Nom','Plaça','Estat','Avui','Ahir','Nivell','Vist'])hr.appendChild(el('th',null,h));t.appendChild(hr);
+ const pm={},td0=d.today,yd=d.today?new Date(new Date(d.today+'T12:00:00Z')-864e5).toISOString().slice(0,10):'';for(const x of d.play||[])pm[String(x.name).toLowerCase()+'|'+x.day]=x.secs;const mins=(n,day)=>{const v=pm[n.toLowerCase()+'|'+day];return v?Math.floor(v/60)+' min':'–'};
+ const LR=r=>!r?'':r==='first_day'?'no va jugar 5 min el primer dia':r==='not_taken'?'no la va agafar en 2 dies':/^day /.test(r)?'no va jugar 15 min el '+r.slice(4):r;
+ for(const s of seats){const S2=byName[s.name.toLowerCase()]||{};const tr=el('tr');const k=el('td');k.appendChild(el('span','pill '+(s.kind==='top'?'y':s.kind==='extra'?'':s.kind==='lost'?'r':'g'),s.kind==='top'?'Top 5':s.kind==='extra'?'Extra':s.kind==='lost'?'Perduda':'Oberta'));
+  const est=s.kind==='lost'?LR(s.lost_reason):s.claimed?'Dins':s.offered?'Pendent (fins '+new Date(new Date(s.offered).getTime()+1728e5).toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+')':'Pendent';
+  tr.append(el('td',null,s.name),k,el('td',s.kind==='lost'?'':s.claimed?'ok':'',est),el('td',null,mins(s.name,td0)),el('td',null,mins(s.name,yd)),el('td',null,S2.lvl||'–'),el('td',null,ago(s.last_seen)));t.appendChild(tr)}
+ const wb=$('btWait');wb.textContent='';if(!(d.wait||[]).length)wb.appendChild(el('p','note','Ningú a la llista d’espera.'));(d.wait||[]).forEach((w,i)=>{const r=el('div','fb');const h=el('div','h');h.append(el('b',null,(i+1)+'. '+w.name),el('span',null,new Date(w.t).toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));const a=el('div','acts');const x=el('button',null,'TREU DE LA LLISTA');x.addEventListener('click',async()=>{if(!confirm('Treure '+w.name+' de la llista d’espera?'))return;x.disabled=true;try{await ARPC('beta_admin_seat',{p_pass:AP(),p_action:'wait_remove',p_name:w.name});loadBeta()}catch(e){x.disabled=false}});a.append(x);r.append(h,a);wb.appendChild(r)});
+ renderBugs();
+ const db=$('btDays'),dl=$('btDaysL');db.textContent='';dl.textContent='';const days={};for(let i=13;i>=0;i--)days[dkey(Date.now()-i*864e5)]=0;for(const e of ev){const k=dkey(new Date(e.t));if(k in days)days[k]++}const mx=Math.max(1,...Object.values(days));
+ for(const [k,v] of Object.entries(days)){const b=el('div',k===today?'today':'');b.style.height=Math.max(2,100*v/mx)+'%';b.title=k+': '+v;db.appendChild(b);dl.appendChild(el('span',null,k.slice(8)))}
+ const lb={};for(const l of lv){const b=l<=5?'1-5':l<=10?'6-10':l<=15?'11-15':l<=20?'16-20':l<=25?'21-25':'26-30';lb[b]=(lb[b]||0)+1}hbars($('btLv'),['1-5','6-10','11-15','16-20','21-25','26-30'].map(k=>['Nivell '+k,lb[k]||0]),'#ffd23f');
+ hbars($('btTut'),[0,1,2,3,4,5,6,7].map(n=>[n===7?'Acabat':n+' de 7 passos',st.filter(s=>(s.tut|0)===n).length]),'#7cf29a');
+ hbars($('btQd'),cnt(ev.filter(e=>e.ev==='q_done'),e=>e.d&&QN(e.d.id)).slice(0,25));
+ const qo={};for(const s of st)for(const q of s.q_on||[]){const n=QN(q);qo[n]=(qo[n]||0)+1}hbars($('btQo'),Object.entries(qo).sort((a,b)=>b[1]-a[1]).slice(0,25),'#c86bff');
+ const du={};for(const s of st)for(const [k,v] of Object.entries(s.dun||{}))du[DUNN[k]||k]=(du[DUNN[k]||k]||0)+(v|0);hbars($('btDun'),Object.entries(du).sort((a,b)=>b[1]-a[1]),'#ff6a6a');
+ hbars($('btZone'),cnt(st,s=>s.zone).slice(0,15),'#4ad7ff');hbars($('btDeath'),cnt(ev.filter(e=>e.ev==='death'),e=>e.d&&e.d.zone).slice(0,15),'#ff6a6a');hbars($('btEnt'),cnt(st,s=>ENTB[s.ent]||s.ent),'#c9a0ff');
+ const pl=$('btPl');pl.textContent='';const h2=el('tr');for(const h of ['Jugador','Nv','Entitat','On és','Missions','Pisos','Min'])h2.appendChild(el('th',null,h));pl.appendChild(h2);
+ for(const s of d.states.slice().sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at))){const x=s.state||{};const tr=el('tr');tr.append(el('td',null,s.name),el('td',null,x.lvl||'–'),el('td',null,ENTB[x.ent]||x.ent||''),el('td',null,x.zone||''),el('td',null,(x.q_done|0)+' fetes · '+((x.q_on||[]).length)+' en curs'),el('td',null,x.pisos|0),el('td',null,Math.round(x.min||0)));pl.appendChild(tr)}
+ hbars($('btErrs'),cnt(ev.filter(e=>e.ev==='error'),e=>e.d&&e.d.m).slice(0,15),'#ff6a6a');
+ $('btFiles').textContent=d.files.length?d.files.map(f=>f.path+' · '+Math.round(f.size/1024)+' KB · '+new Date(f.updated_at).toLocaleString('ca')).join('\n'):'Encara no hi ha cap versió penjada.';
+ $('upd').textContent='Beta · actualitzat a les '+new Date().toLocaleTimeString('ca',{hour:'2-digit',minute:'2-digit'})}
+function renderBugs(){const box=$('btBugs');box.textContent='';const f=$('btBf').value;const L=BD.bugs.filter(b=>f==='all'||b.status===f);if(!L.length){box.appendChild(el('p','note','Cap problema '+(f==='open'?'pendent':'')+'.'));return}
+ for(const b of L){const c=el('div','fb'+(b.status==='done'?' done':''));const h=el('div','h');h.append(el('b',null,b.name||'?'),el('span',null,new Date(b.created_at).toLocaleString('ca',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));c.append(h,el('p',null,b.msg));
+  const x=b.ctx||{};c.appendChild(el('div','ctx','Nivell '+(x.lvl||'?')+' · '+(ENTB[x.ent]||x.ent||'')+' · '+(x.zone||'')+(x.pos?' ('+x.pos.join(',')+')':'')+' · '+(x.scr||'')+(x.q_on&&x.q_on.length?'\nMissions: '+x.q_on.map(QN).join(', '):'')+(x.errors&&x.errors.length?'\nErrors: '+x.errors.join(' | '):'')+(x.ua?'\n'+x.ua:'')));
+  const a=el('div','acts');if(b.has_shot){const sb=el('button',null,'VEURE CAPTURA');sb.addEventListener('click',async()=>{sb.disabled=true;try{const u=await ARPC('beta_admin_shot',{p_pass:AP(),p_id:b.id});const im=new Image();im.src=u;c.appendChild(im);sb.remove()}catch(e){sb.textContent='ERROR'}});a.appendChild(sb)}
+  const db=el('button',null,b.status==='done'?'TORNA A PENDENT':'MARCA COM A RESOLT');db.addEventListener('click',async()=>{db.disabled=true;try{await ARPC('beta_admin_bug',{p_pass:AP(),p_id:b.id,p_status:b.status==='done'?'open':'done'});b.status=b.status==='done'?'open':'done';renderBugs()}catch(e){db.textContent='ERROR'}});a.appendChild(db);c.appendChild(a);box.appendChild(c)}}
+$('btBf').addEventListener('change',()=>BD&&renderBugs());
+$('btGo').addEventListener('click',()=>{const v=$('btPass').value.trim();if(!v)return;localStorage.setItem('hr.admin.beta',v);$('btErr').textContent='';loadBeta()});
+$('btOut').addEventListener('click',()=>{localStorage.removeItem('hr.admin.beta');loadBeta()});
+document.querySelectorAll('#btBody [data-a]').forEach(b=>b.addEventListener('click',async()=>{const n=$('btSn').value.trim();if(!n){$('btSm').textContent='Escriu un nom.';return}
+ if(b.dataset.a==='remove'&&!confirm('Segur que vols treure la plaça de '+n+'?'))return;try{await ARPC('beta_admin_seat',{p_pass:AP(),p_action:b.dataset.a,p_name:n});$('btSm').textContent='Fet: '+n;loadBeta()}catch(e){$('btSm').textContent='Error: '+e.message}}));
+$('btUp').addEventListener('click',async()=>{const f=$('btFile').files[0];if(!f){$('btUm').textContent='Tria el fitxer index.html de la beta.';return}const txt=await f.text();if(!/<html/i.test(txt)){$('btUm').textContent='Aquest fitxer no sembla el joc.';return}
+ if(!confirm('Penjar '+f.name+' ('+Math.round(txt.length/1024)+' KB) com a versió de la beta? La gent el veurà la propera vegada que entri.'))return;$('btUm').textContent='Penjant…';try{await ARPC('beta_admin_upload',{p_pass:AP(),p_path:'index.html',p_mime:'text/html',p_body:txt});$('btUm').textContent='Penjat!';loadBeta()}catch(e){$('btUm').textContent='Error: '+e.message}});
 loadStats();
 }
 </script>
