@@ -1,6 +1,6 @@
--- Horta Okupada beta: 25 seats (5 from the ranking + 20 open). Change the number in beta_cap() to resize again.
+-- Horta Okupada beta: 35 seats (5 from the ranking + 30 open). Change the number in beta_cap() to resize again.
 
-create or replace function public.beta_cap() returns int language sql immutable as $$ select 25 $$;
+create or replace function public.beta_cap() returns int language sql stable as $$ select 35 $$;
 
 create or replace function public.beta_sweep(p_force boolean default false)
 returns void language plpgsql security definer set search_path = public, extensions as $$
