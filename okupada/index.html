@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b0a1a">
-<title>Horta Okupada · Beta</title>
+<title>Horta Okupada</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -29,12 +28,13 @@ a{color:#4ad7ff}
 </head>
 <body>
 <div class="c" id="box">
- <h1>HORTA OKUPADA</h1><span class="tag">BETA TANCADA</span>
- <div id="step-load" class="load"><p id="lt">Comprovant la teva plaça…</p><div class="bar"><i id="bi"></i></div></div>
+ <h1>HORTA OKUPADA</h1><span class="tag">OBERT A TOTHOM</span>
+ <div id="step-load" class="load"><p id="lt">Carregant…</p><div class="bar"><i id="bi"></i></div></div>
  <div id="step-name" class="off">
-  <p id="nt">Escriu el nom amb què jugues a Horta Rush.</p>
+  <p id="nt">Escriu el teu nom de jugador. Si és el primer cop, et crearem el compte.</p>
   <label for="nm">NOM</label><input id="nm" maxlength="20" autocomplete="username">
   <button id="nb">CONTINUA</button>
+  <p style="margin:12px 0 0;font-size:7px;color:#8a86b0">Okupa pisos amb la teva entitat, fes missions pel barri i juga amb la colla. Gratis.</p>
  </div>
  <div id="step-pass" class="off">
   <p id="pt"></p>
@@ -57,10 +57,10 @@ a{color:#4ad7ff}
 const SB='https://ckcfvpcqaniukvfkopey.supabase.co',KEY='sb_publishable_Tp7RaCiUeM42JDChYPBK4w_jnnA3SvE';
 const $=id=>document.getElementById(id),show=id=>{for(const s of ['step-load','step-name','step-pass','step-full'])$(s).classList.toggle('off',s!==id);$('er').textContent=''};
 async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||('HTTP '+r.status));return j}
-const msg=e=>{const m=String(e&&e.message||e);if(/bad_login/.test(m))return'Contrasenya incorrecta.';if(/short_password/.test(m))return'La contrasenya ha de tenir almenys 6 caràcters.';if(/seat_taken/.test(m))return'Aquest nom ja té plaça i contrasenya. Entra amb la teva contrasenya.';if(/full/.test(m))return'Ho sentim: s’acaben d’omplir les places.';if(/bad_name/.test(m))return'El nom ha de tenir entre 2 i 20 caràcters.';if(/missing_file/.test(m))return'La beta encara no està penjada. Torna-ho a provar d’aquí a una estona.';if(/no_access/.test(m))return'No tens accés a la beta.';return'No s’ha pogut connectar. Torna-ho a provar. ('+m.slice(0,60)+')'};
+const msg=e=>{const m=String(e&&e.message||e);if(/bad_login/.test(m))return'Contrasenya incorrecta.';if(/short_password/.test(m))return'La contrasenya ha de tenir almenys 6 caràcters.';if(/seat_taken/.test(m))return'Aquest nom ja té compte. Entra amb la teva contrasenya.';if(/full/.test(m))return'Ara mateix no es poden crear comptes. Torna-ho a provar d’aquí a una estona.';if(/bad_name/.test(m))return'El nom ha de tenir entre 2 i 20 caràcters.';if(/missing_file/.test(m))return'El joc s’està actualitzant. Torna-ho a provar d’aquí a una estona.';if(/no_access/.test(m))return'La sessió ha caducat. Torna a entrar.';return'No s’ha pogut connectar. Torna-ho a provar. ('+m.slice(0,60)+')'};
 const store=(name,token)=>{try{localStorage.setItem('ho.beta',JSON.stringify({name,token,sb:SB,key:KEY}))}catch(e){}};
 let mode=null,name='';
-async function launch(token){show('step-load');$('lt').textContent='Carregant la beta…';$('bi').style.width='30%';
+async function launch(token){show('step-load');$('lt').textContent='Carregant el joc…';$('bi').style.width='30%';
  /* your game follows you: take the newest of this device's save and the online one; if neither exists, offer to rebuild from the last snapshot */
  try{localStorage.setItem('ho.resetV','39');const me=(JSON.parse(localStorage.getItem('ho.beta')||'{}').name||'');let loc=null;try{loc=JSON.parse(localStorage.getItem('ho.save')||'null')}catch(e){}
   const other=localStorage.getItem('ho.seat')&&localStorage.getItem('ho.seat').toLowerCase()!==me.toLowerCase();if(other){loc=null;localStorage.removeItem('ho.save');localStorage.removeItem('ho.restore')}
@@ -76,15 +76,10 @@ async function launch(token){show('step-load');$('lt').textContent='Carregant la
  $('bi').style.width='55%';
  try{const html=await rpc('beta_file',{p_token:token,p_path:'index.html'});$('bi').style.width='100%';document.open();document.write(html);document.close()}
  catch(e){show('step-name');$('er').textContent=msg(e);if(/no_access/.test(String(e.message)))localStorage.removeItem('ho.beta')}}
-async function checkName(){name=$('nm').value.trim();if(name.length<2){$('er').textContent='Escriu el teu nom.';return}$('nb').disabled=true;
- try{const [c,st]=await Promise.all([rpc('beta_check',{p_name:name}),rpc('beta_status')]);
-  if(c.lost&&!c.seat){$('ft').textContent='Moltes gràcies per haver jugat a la beta! Quan el joc estigui disponible, t’avisarem.';$('fn').textContent='';$('fw').textContent='';$('wb').classList.add('off');show('step-full');return}
-  if(c.seat&&c.claimed){mode='login';$('pt').textContent='Hola, '+c.name+'! Entra amb la teva contrasenya de la beta.';$('rep').classList.add('off');$('pb').textContent='ENTRA'}
-  else if(c.seat){mode='claim';$('pt').textContent=(c.seat==='top'?'Has estat seleccionat/da: ets al top 5 del rànquing d’Horta Rush! ':'Tens plaça a la beta! ')+'Tria una contrasenya: la necessitaràs cada cop que entris.';$('rep').classList.remove('off');$('pb').textContent='CREA-LA I ENTRA'}
-  else if(st.open_left>0){mode='claim';$('pt').textContent='Queden '+st.open_left+' de '+st.open_total+' places. Tria una contrasenya i la plaça serà teva amb el nom «'+name+'».';$('rep').classList.remove('off');$('pb').textContent='AGAFA LA PLAÇA'}
-  else{const fn=$('fn');fn.textContent='';for(const n of st.names){const d=document.createElement('div');d.textContent='· '+n;fn.append(d)}
-   $('ft').textContent='La beta d’Horta Okupada ja està en marxa i les places s’han acabat. Si estàs encuriosit/da, els '+st.names.length+' afortunats són:';
-   waitView(c.wait_pos,c.wait_total);show('step-full');return}
+async function checkName(){name=$('nm').value.trim();if(name.length<2){$('er').textContent='Escriu el teu nom (almenys 2 lletres).';return}$('nb').disabled=true;
+ try{const c=await rpc('beta_check',{p_name:name});
+  if(c&&c.claimed){mode='login';$('pt').textContent='Hola, '+c.name+'! Entra amb la teva contrasenya.';$('rep').classList.add('off');$('pb').textContent='ENTRA'}
+  else{mode='claim';$('pt').textContent=(c&&c.lost?'Hola de nou, '+c.name+'! La teva partida segueix guardada. Tria una contrasenya nova per tornar a entrar.':'Benvingut/da, '+name+'! Tria una contrasenya: la necessitaràs per entrar des de qualsevol mòbil.');$('rep').classList.remove('off');$('pb').textContent='CREA EL COMPTE I JUGA'}
   show('step-pass');$('pw').value='';$('pw2').value='';$('pw').focus()}
  catch(e){$('er').textContent=msg(e)}finally{$('nb').disabled=false}}
 async function sendPass(){const pw=$('pw').value;if(mode==='claim'){if(pw.length<6){$('er').textContent='Almenys 6 caràcters.';return}if(pw!==$('pw2').value){$('er').textContent='Les contrasenyes no coincideixen.';return}}
