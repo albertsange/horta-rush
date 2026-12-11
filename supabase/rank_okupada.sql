@@ -3,7 +3,7 @@
 
 create or replace function public.world_rank(p_token text, p_by text default 'lvl')
 returns json language plpgsql security definer set search_path = public, extensions stable as $$
-declare s public.beta_seats := public.beta_seat_by_token(p_token); by text := case when p_by in ('lvl','okups','kills') then p_by else 'lvl' end;
+declare s public.beta_seats := public.beta_seat_by_token(p_token); v_by text := case when p_by in ('lvl','okups','kills') then p_by else 'lvl' end;
 begin
   if s.id is null then return json_build_object('ok', false); end if;
   return (
@@ -15,11 +15,11 @@ begin
       where se.kind <> 'lost' and se.claimed_at is not null
     ), r as (
       select p.*, row_number() over (order by
-        case by when 'okups' then okups when 'kills' then kills else lvl end desc,
-        case by when 'lvl' then xp else lvl end desc, name) as pos
+        case v_by when 'okups' then okups when 'kills' then kills else lvl end desc,
+        case v_by when 'lvl' then xp else lvl end desc, name) as pos
       from p
     )
-    select json_build_object('ok', true, 'by', by, 'total', (select count(*) from r),
+    select json_build_object('ok', true, 'by', v_by, 'total', (select count(*) from r),
       'top', coalesce((select json_agg(json_build_object('pos',pos,'name',name,'ent',ent,'lvl',lvl,'okups',okups,'kills',kills) order by pos) from r where pos <= 100), '[]'::json),
       'me', (select json_build_object('pos',pos,'name',name,'ent',ent,'lvl',lvl,'okups',okups,'kills',kills) from r where seat_id = s.id))
   );
